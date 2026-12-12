@@ -52,20 +52,51 @@
             background-color: #f3f1ec;
             border: 1px solid rgba(24, 24, 27, 0.05);
         }
-        /* Frame khusus ukuran iPhone 16 Pro (393 x 853) */
+        /* Frame khusus ukuran iPhone 16 Pro (393 x 852) */
         .iphone-16-pro-frame {
-            width: min(100vw, 393px);
-            min-height: min(100vh, 853px);
+            width: 100%;
+            max-width: 393px;
+            height: 100dvh;
+            max-height: 852px;
         }
         .iphone-16-pro-nav {
-            width: min(100vw, 393px);
+            width: 100%;
+        }
+        @keyframes tabSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .tab-panel-enter {
+            animation: tabSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .nav-pill-slider {
+            transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+            will-change: transform;
+        }
+        .ios-press {
+            transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .ios-press:active {
+            transform: scale(0.965);
+        }
+        .nav-safe-pb {
+            padding-bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+        }
+        .main-bottom-pad {
+            padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
         }
     </style>
 </head>
-<body class="text-zinc-900 antialiased flex justify-center min-h-screen" data-device="iphone-16-pro" data-viewport-size="393x853">
+<body class="text-zinc-900 antialiased flex justify-center items-start sm:items-center min-h-[100dvh] sm:py-3 overflow-hidden" data-device="iphone-16-pro" data-viewport-size="393x852">
 
-    <!-- Container Utama Mobile App (Ukuran iPhone 16 Pro: 393x853) -->
-    <div id="iphone16ProContainer" class="iphone-16-pro-frame bg-[#FAF8F5] min-h-[853px] shadow-xl relative flex flex-col pb-28 border-x border-stone-200/70">
+    <!-- Container Utama Mobile App (Ukuran iPhone 16 Pro: 393x852) -->
+    <div id="iphone16ProContainer" class="iphone-16-pro-frame bg-[#FAF8F5] h-[100dvh] sm:h-[852px] sm:rounded-[36px] shadow-2xl relative flex flex-col border-x sm:border border-stone-200/80 overflow-hidden">
         
         <!-- Header Minimalis Premium Putih Tulang & Oranye Hangat -->
         <header class="pt-7 pb-4 px-5 bg-[#FAF8F5] relative z-10">
@@ -135,7 +166,7 @@
         <section class="px-5 relative z-20">
             <div class="grid grid-cols-4 gap-2.5">
                 <!-- Total -->
-                <button onclick="filterByStatus('ALL')" id="card-ALL" class="status-card soft-card p-3 rounded-[20px] border-2 border-[#EA580C] text-left transition active:scale-95">
+                <button onclick="filterByStatus('ALL')" id="card-ALL" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-[#EA580C] text-left">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] font-semibold text-zinc-500">Total</span>
                         <span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>
@@ -145,7 +176,7 @@
                 </button>
 
                 <!-- Up -->
-                <button onclick="filterByStatus('UP')" id="card-UP" class="status-card soft-card p-3 rounded-[20px] border-2 border-transparent hover:border-emerald-200 text-left transition active:scale-95">
+                <button onclick="filterByStatus('UP')" id="card-UP" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-transparent hover:border-emerald-200 text-left">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] font-semibold text-zinc-500">Up</span>
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -155,7 +186,7 @@
                 </button>
 
                 <!-- Warn -->
-                <button onclick="filterByStatus('WARN')" id="card-WARN" class="status-card soft-card p-3 rounded-[20px] border-2 border-transparent hover:border-amber-200 text-left transition active:scale-95">
+                <button onclick="filterByStatus('WARN')" id="card-WARN" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-transparent hover:border-amber-200 text-left">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] font-semibold text-zinc-500">Warn</span>
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -165,7 +196,7 @@
                 </button>
 
                 <!-- Down -->
-                <button onclick="filterByStatus('DOWN')" id="card-DOWN" class="status-card soft-card p-3 rounded-[20px] border-2 border-transparent hover:border-rose-200 text-left transition active:scale-95">
+                <button onclick="filterByStatus('DOWN')" id="card-DOWN" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-transparent hover:border-rose-200 text-left">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] font-semibold text-zinc-500">Down</span>
                         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -177,10 +208,10 @@
         </section>
 
         <!-- KONTEN UTAMA -->
-        <main class="flex-1 px-5 pt-5">
+        <main id="mainContentArea" class="flex-1 min-h-0 overflow-y-auto px-5 pt-5 main-bottom-pad">
             
             <!-- VIEW 1: DASHBOARD 132 SITE -->
-            <div id="view-dashboard" class="space-y-5">
+            <div id="view-dashboard" class="space-y-5 tab-panel-enter">
                 <!-- Banner Krem Hangat Lembut: Ketersediaan 132 Site (Disembunyikan) -->
                 <div class="hidden bg-[#FFF7ED] border border-orange-200/60 p-4 rounded-[24px] shadow-xs">
                     <div class="flex items-start justify-between gap-2">
@@ -246,7 +277,7 @@
             </div>
 
             <!-- VIEW 2: DAFTAR 132 SITE -->
-            <div id="view-sites" class="hidden space-y-3">
+            <div id="view-sites" class="hidden space-y-3 view-animate">
                 <div class="flex items-center justify-between">
                     <h2 id="listHeaderTitle" class="text-sm font-extrabold text-zinc-800">Semua Cacti Host (132)</h2>
                     <span id="showingCountText" class="text-xs font-semibold text-zinc-500">Ditemukan 132 site</span>
@@ -278,7 +309,7 @@
             </div>
 
             <!-- VIEW 3: LOG HISTORY (logcacti) -->
-            <div id="view-logs" class="hidden space-y-3">
+            <div id="view-logs" class="hidden space-y-3 view-animate">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-extrabold text-zinc-800">Log History (logcacti)</h2>
                     <span id="logCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF3EB] text-[#EA580C] border border-orange-200/80">
@@ -306,25 +337,26 @@
         </main>
 
         <!-- Toast Notifikasi -->
-        <div id="toastNotification" class="opacity-0 pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-opacity duration-300 whitespace-nowrap">
+        <div id="toastNotification" class="opacity-0 pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-opacity duration-300 whitespace-nowrap">
             <span id="toastText">Sinkronisasi selesai</span>
         </div>
+        <!-- Bottom Navigation Bar Terkunci di Dasar Frame dengan Posisi Sedikit Naik -->
+        <nav class="shrink-0 w-full iphone-16-pro-nav bg-white/95 backdrop-blur-xl border-t border-stone-200/80 px-4 pt-2.5 nav-safe-pb z-30 shadow-[0_-8px_24px_-12px_rgba(24,24,27,0.12)] sm:rounded-b-[36px]">
+            <div class="relative grid grid-cols-3 items-center bg-[#F6F4EF] p-1 rounded-2xl border border-stone-200/70">
+                <div id="bottomSlideIndicator" class="nav-pill-slider absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-xl bg-[#FFF3EB] border border-orange-200/80 shadow-2xs pointer-events-none" style="transform: translateX(0%);"></div>
 
-        <!-- Bottom Navigation Bar Minimalis dengan Tombol Utama Oranye di Tengah -->
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[393px] sm:max-w-md bg-white/95 backdrop-blur-md border-t border-stone-200/80 px-4 py-2 z-30">
-            <div class="grid grid-cols-3 items-end">
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex flex-col items-center justify-end py-1 text-[#EA580C] font-semibold transition">
-                    <div id="tab-dashboard-icon" class="w-9 h-8 rounded-xl bg-[#FFF3EB] flex items-center justify-center transition">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="relative z-10 flex flex-col items-center justify-center py-1.5 text-[#EA580C] font-semibold transition ios-press">
+                    <div id="tab-dashboard-icon" class="w-7 h-6 rounded-lg flex items-center justify-center transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
                     </div>
-                    <span class="text-[11px] leading-none mt-1">Beranda</span>
+                    <span class="text-[11px] leading-tight mt-0.5">Beranda</span>
                 </button>
 
                 <!-- Tombol Detail di Posisi Tengah dengan Gaya Ikon Seragam -->
-                <button onclick="switchTab('sites')" id="tab-sites" title="Lihat Detail Site" class="flex flex-col items-center justify-end py-1 text-zinc-400 font-medium transition">
-                    <div id="tab-sites-icon" class="w-9 h-8 rounded-xl flex items-center justify-center transition">
+                <button onclick="switchTab('sites')" id="tab-sites" title="Lihat Detail Site" class="relative z-10 flex flex-col items-center justify-center py-1.5 text-zinc-500 font-medium transition ios-press">
+                    <div id="tab-sites-icon" class="w-7 h-6 rounded-lg flex items-center justify-center transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.5 5.5a5 5 0 017 0M6 3a8.5 8.5 0 0112 0" />
                             <circle cx="12" cy="8" r="1.5" stroke-width="1.8" />
@@ -332,16 +364,16 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8.5 17.5h7M9.8 14h4.4" />
                         </svg>
                     </div>
-                    <span class="text-[11px] leading-none mt-1">Detail</span>
+                    <span class="text-[11px] leading-tight mt-0.5">Detail</span>
                 </button>
 
-                <button onclick="switchTab('logs')" id="tab-logs" class="flex flex-col items-center justify-end py-1 text-zinc-400 font-medium transition">
-                    <div id="tab-logs-icon" class="w-9 h-8 rounded-xl flex items-center justify-center transition">
+                <button onclick="switchTab('logs')" id="tab-logs" class="relative z-10 flex flex-col items-center justify-center py-1.5 text-zinc-500 font-medium transition ios-press">
+                    <div id="tab-logs-icon" class="w-7 h-6 rounded-lg flex items-center justify-center transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <span class="text-[11px] leading-none mt-1">History</span>
+                    <span class="text-[11px] leading-tight mt-0.5">History</span>
                 </button>
             </div>
         </nav>
@@ -485,6 +517,9 @@
         let dashboardAlertPage = 1;
         const DASHBOARD_ALERTS_PER_PAGE = 5;
         const RECOVERY_DISPLAY_DURATION_MS = 5000;
+        const TAB_ORDER = ['dashboard', 'sites', 'logs'];
+        let swipeStartX = 0;
+        let swipeStartY = 0;
 
         const recoveringAlertMap = new Map();
         const previousLogAlertStateMap = new Map();
@@ -1699,6 +1734,12 @@
 
         function switchTab(tab) {
             const tabs = ['dashboard', 'sites', 'logs'];
+            const activeIndex = Math.max(0, tabs.indexOf(tab));
+            const slider = document.getElementById('bottomSlideIndicator');
+            if (slider) {
+                slider.style.transform = `translateX(${activeIndex * 100}%)`;
+            }
+
             tabs.forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
@@ -1708,14 +1749,18 @@
 
                 if (t === tab) {
                     view.classList.remove('hidden');
-                    btn.classList.remove('text-zinc-400', 'font-medium');
+                    view.classList.remove('tab-panel-enter');
+                    void view.offsetWidth;
+                    view.classList.add('tab-panel-enter');
+                    btn.classList.remove('text-zinc-500', 'text-zinc-400', 'font-medium');
                     btn.classList.add('text-[#EA580C]', 'font-semibold');
-                    icon.classList.add('bg-[#FFF3EB]');
+                    icon.classList.add('scale-105');
                 } else {
                     view.classList.add('hidden');
+                    view.classList.remove('tab-panel-enter');
                     btn.classList.remove('text-[#EA580C]', 'font-semibold');
-                    btn.classList.add('text-zinc-400', 'font-medium');
-                    icon.classList.remove('bg-[#FFF3EB]');
+                    btn.classList.add('text-zinc-500', 'font-medium');
+                    icon.classList.remove('scale-105');
                 }
             });
 
@@ -1724,6 +1769,39 @@
                 renderDashboardAlerts();
             }
             if (tab === 'sites') renderSites();
+        }
+
+        function initSwipeTabNavigation() {
+            const target = document.getElementById('mainContentArea');
+            if (!target) return;
+
+            let startX = 0;
+            let startY = 0;
+            const tabs = ['dashboard', 'sites', 'logs'];
+
+            target.addEventListener('touchstart', function (e) {
+                if (!e.touches || e.touches.length !== 1) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            }, { passive: true });
+
+            target.addEventListener('touchend', function (e) {
+                if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                const deltaX = e.changedTouches[0].clientX - startX;
+                const deltaY = e.changedTouches[0].clientY - startY;
+
+                if (Math.abs(deltaX) > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+                    const activeBtn = tabs.find(t => {
+                        const view = document.getElementById(`view-${t}`);
+                        return view && !view.classList.contains('hidden');
+                    }) || 'dashboard';
+                    const currentIdx = tabs.indexOf(activeBtn);
+                    const nextIdx = deltaX < 0 ? currentIdx + 1 : currentIdx - 1;
+                    if (nextIdx >= 0 && nextIdx < tabs.length) {
+                        switchTab(tabs[nextIdx]);
+                    }
+                }
+            }, { passive: true });
         }
 
         function openDetailModal(siteId, fallbackAlert = null) {
@@ -1917,6 +1995,7 @@
             updateSummaryCounters();
             renderSites();
             renderGlobalLogs();
+            initSwipeTabNavigation();
             loadSpreadsheetData(false);
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
