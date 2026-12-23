@@ -1,2009 +1,873 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitoring MBTS IFORTE - 132 Site</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f4f2ee;
-            color: #18181b;
-            -webkit-tap-highlight-color: transparent;
-        }
-        h1, h2, h3, .font-heading {
-            font-family: 'Satoshi', 'Plus Jakarta Sans', 'Inter', sans-serif;
-        }
-        /* Custom scrollbar untuk tampilan mobile yang bersih */
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #d6d3d1;
-            border-radius: 9999px;
-        }
-        .pulse-dot {
-            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.85); opacity: 0.9; }
-            50% { transform: scale(1.2); opacity: 0.45; }
-            100% { transform: scale(0.85); opacity: 0.9; }
-        }
-        @keyframes recovery-shrink {
-            0% { width: 100%; }
-            100% { width: 0%; }
-        }
-        .recovery-progress-bar {
-            animation: recovery-shrink 5s linear forwards;
-        }
-        .soft-card {
-            background-color: #ffffff;
-            border: 1px solid rgba(24, 24, 27, 0.05);
-            box-shadow: 0 8px 28px -10px rgba(24, 24, 27, 0.06);
-        }
-        .soft-surface {
-            background-color: #f3f1ec;
-            border: 1px solid rgba(24, 24, 27, 0.05);
-        }
-        /* Frame khusus ukuran iPhone 16 Pro (393 x 852) */
-        .iphone-16-pro-frame {
-            width: 100%;
-            max-width: 393px;
-            height: 100dvh;
-            max-height: 852px;
-        }
-        .iphone-16-pro-nav {
-            width: 100%;
-        }
-        @keyframes tabSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .tab-panel-enter {
-            animation: tabSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .nav-pill-slider {
-            transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
-            will-change: transform;
-        }
-        .ios-press {
-            transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-        .ios-press:active {
-            transform: scale(0.965);
-        }
-        .nav-safe-pb {
-            padding-bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
-        }
-        .main-bottom-pad {
-            padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Monitoring MBTS IFORTE</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f5fb;--surface:#ffffff;--soft:#edf2f9;--soft2:#e3ebf6;
+  --text:#0d172a;--mut:#64748b;--line:rgba(15,23,42,.08);
+  --brand:#0066f0;--brand2:#2589ff;--hero1:#0c7ff2;--hero2:#004bc4;
+  --up:#059669;--upsoft:rgba(5,150,105,.12);
+  --warn:#d97706;--warnsoft:rgba(217,119,6,.13);
+  --down:#e11d48;--downsoft:rgba(225,29,72,.12);
+  --shadow:0 12px 30px -12px rgba(15,23,42,.12);
+  --nav-bg:rgba(255,255,255,.88);
+}
+[data-theme="dark"]{
+  --bg:#060c18;--surface:#0e172a;--soft:#15223b;--soft2:#1c2d4d;
+  --text:#f1f5fb;--mut:#8fa2c0;--line:rgba(255,255,255,.08);
+  --brand:#3b9dff;--brand2:#60b2ff;--hero1:#0a58ca;--hero2:#042b6b;
+  --up:#34d399;--upsoft:rgba(52,211,153,.14);
+  --warn:#fbbf24;--warnsoft:rgba(251,191,36,.15);
+  --down:#fb7185;--downsoft:rgba(251,113,133,.15);
+  --shadow:0 14px 34px -12px rgba(0,0,0,.55);
+  --nav-bg:rgba(14,23,42,.88);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);overscroll-behavior-y:contain}
+body{display:flex;justify-content:center}
+button,input{font-family:inherit;color:inherit;border:0;background:none;outline:none}
+button{cursor:pointer}
+
+.app{width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
+@media(min-width:500px){
+  body{padding:14px;align-items:center}
+  .app{height:min(860px,calc(100dvh - 28px));border-radius:36px;border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(0,0,0,.35)}
+}
+
+/* Header */
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);z-index:10}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,#38bdf8,#0066f0);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px -6px rgba(0,102,240,.55);flex:none}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--up);flex:none}
+.dot.live{animation:liveBlink 3.2s ease-in-out infinite}
+@keyframes liveBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.9)}}
+.acts{display:flex;gap:8px;flex:none}
+.iconbtn{width:38px;height:38px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .15s}
+.iconbtn:active{transform:scale(.92)}
+.spinning{animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Scroll Area */
+main{flex:1;overflow-y:auto;padding:4px 18px calc(96px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+main::-webkit-scrollbar{width:0}
+#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--mut)}
+
+/* Hero Card */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:20px;color:#fff;background:linear-gradient(150deg,var(--hero1),var(--hero2));display:flex;align-items:center;gap:18px;box-shadow:0 16px 34px -14px rgba(0,87,231,.45)}
+.hero:before{content:"";position:absolute;width:280px;height:280px;right:-110px;top:-110px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,.22),transparent 110deg);animation:spin 7s linear infinite;pointer-events:none}
+.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 24% 50%,rgba(93,251,184,.24),transparent 58%);animation:heroBreath 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes heroBreath{0%,100%{opacity:.45;transform:scale(.98)}50%{opacity:1;transform:scale(1.03)}}
+.ring{position:relative;width:118px;height:118px;flex:none;animation:ringPulse 3.2s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(93,251,184,0))}50%{transform:scale(1.028);filter:drop-shadow(0 0 10px rgba(93,251,184,.38))}}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);stroke-width:10}
+.ring circle{fill:none;stroke-linecap:round}
+.ring .track{stroke:rgba(255,255,255,.2)}
+.ring .prog{stroke:#5dfbb8;stroke-dasharray:301.6;stroke-dashoffset:301.6;transition:stroke-dashoffset .45s ease}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val strong{font-size:23px;font-weight:800;letter-spacing:-.03em}
+.ring .val span{font-size:10px;font-weight:700;opacity:.85}
+.hero-info{position:relative;z-index:1;min-width:0}
+.hero-info h2{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.hero-info p{font-size:12px;opacity:.85;margin-top:4px;font-weight:600}
+
+/* 3 Metric Cards */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:13px 12px;text-align:left;box-shadow:var(--shadow);transition:transform .15s}
+.mcard:active{transform:scale(.95)}
+.mcard .top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mut)}
+.mcard .num{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.mcard.up .num{color:var(--up)} .mcard.warn .num{color:var(--warn)} .mcard.down .num{color:var(--down)}
+
+/* Sections */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.sec-head h3{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.sec-head span{font-size:11px;font-weight:700;color:var(--mut)}
+
+/* Cards & Alerts */
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .15s}
+.card:active{transform:scale(.985)}
+.card.strip:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--up)}
+.card.DOWN:before{background:var(--down)} .card.WARN:before{background:var(--warn)} .card.RECOVERY:before{background:var(--up)}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tower-ico{width:38px;height:38px;border-radius:13px;background:var(--soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.card.DOWN .tower-ico{background:var(--downsoft);color:var(--down)}
+.card.WARN .tower-ico{background:var(--warnsoft);color:var(--warn)}
+.card.RECOVERY .tower-ico{background:var(--upsoft);color:var(--up)}
+.meta{flex:1;min-width:0}
+.title{font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;flex:none;letter-spacing:.03em}
+.pill.UP,.pill.RECOVERY{background:var(--upsoft);color:var(--up)}
+.pill.WARN{background:var(--warnsoft);color:var(--warn)}
+.pill.DOWN{background:var(--downsoft);color:var(--down)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:10.5px;font-weight:700;background:var(--soft);color:var(--text);padding:3px 8px;border-radius:8px}
+.timer{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--up);transform-origin:left center;animation:shrink 5s linear var(--delay,0s) forwards}
+@keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+.empty{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:26px 18px;text-align:center;box-shadow:var(--shadow)}
+.empty strong{display:block;font-size:14px;margin-top:8px}
+.empty span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+
+/* 7-Day Bar Chart */
+.chart-box{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:96px;align-items:end;margin-top:12px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-track{width:100%;max-width:22px;height:72px;background:var(--soft);border-radius:999px;display:flex;flex-direction:column-reverse;overflow:hidden;padding:2px}
+.seg-d{background:var(--down);border-radius:999px;transition:height .5s}
+.seg-w{background:var(--warn);border-radius:999px;margin-bottom:2px;transition:height .5s}
+.bar-col span{font-size:10px;font-weight:700;color:var(--mut)}
+
+/* Search & Segmented Control */
+.search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 14px;height:46px;box-shadow:var(--shadow);margin-bottom:12px}
+.search input{flex:1;font-size:13px;font-weight:600;min-width:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);padding:4px;border-radius:16px;margin-bottom:14px;gap:4px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{padding:8px 4px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mut);transition:all .2s}
+.seg button.active{background:var(--surface);color:var(--brand);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+
+/* Pagination */
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+.pager button{padding:9px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700}
+.pager button:disabled{opacity:.38;pointer-events:none}
+.pager span{font-size:11.5px;font-weight:700;color:var(--mut)}
+
+/* Bottom Nav */
+nav{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));height:64px;border-radius:24px;background:var(--nav-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;box-shadow:0 16px 36px -12px rgba(0,0,0,.28);z-index:20}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:18px;font-size:11px;font-weight:700;color:var(--mut);transition:all .2s}
+nav button.active{background:var(--brand);color:#fff;box-shadow:0 8px 18px -6px rgba(0,102,240,.6)}
+.badge{position:absolute;top:6px;right:calc(50% - 20px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--down);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+
+/* Bottom Sheet Modal */
+.backdrop{position:absolute;inset:0;background:rgba(2,6,23,.55);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;display:flex;align-items:flex-end}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-height:84%;background:var(--surface);border-radius:30px 30px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.backdrop.open .sheet{transform:translateY(0)}
+.grab{width:38px;height:4px;border-radius:999px;background:var(--soft2);margin:0 auto 14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.kv div{background:var(--soft);padding:11px 12px;border-radius:16px}
+.kv small{display:block;font-size:10.5px;font-weight:700;color:var(--mut)}
+.kv strong{display:block;font-size:12.5px;font-weight:800;margin-top:3px;word-break:break-word}
+
+/* Form Pengaturan Exec URL */
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.field label{font-size:11.5px;font-weight:800;color:var(--mut)}
+.field input{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;font-weight:600;color:var(--text)}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;padding:12px;border-radius:14px;font-size:12.5px;font-weight:800;text-align:center}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--text)}
+
+/* Toast */
+.toast{position:absolute;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,14px);background:var(--text);color:var(--surface);padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:50;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+
+/* ===== Tema Jaringan (NOC) + Background Trafik Cacti ===== */
+:root{--bg:#edf4f8;--surface:rgba(255,255,255,.9);--soft:#e6f0f5;--soft2:#d5e6ee;--brand:#0369a1;--brand2:#0891b2;--hero1:#0e7490;--hero2:#0c3b6e;--line:rgba(8,90,130,.14);--nav-bg:rgba(255,255,255,.86)}
+[data-theme="dark"]{--bg:#030b14;--surface:rgba(9,23,38,.86);--soft:#102437;--soft2:#19334c;--brand:#22d3ee;--brand2:#67e8f9;--hero1:rgba(8,94,117,.94);--hero2:rgba(6,32,66,.94);--line:rgba(103,232,249,.14);--nav-bg:rgba(7,19,32,.86)}
+#netbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header{background:transparent;position:relative}
+main{position:relative;z-index:1}
+.sheet{background:var(--bg)}
+.logo{background:linear-gradient(145deg,#22d3ee,#0369a1)}
+.hero{border:1px solid rgba(103,232,249,.28);background:repeating-linear-gradient(0deg,transparent 0 19px,rgba(255,255,255,.06) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,rgba(255,255,255,.06) 19px 20px),linear-gradient(150deg,var(--hero1),var(--hero2))}
+[data-theme="dark"] nav button.active,[data-theme="dark"] .btn.primary{color:#032330}
+/* Background statis peralatan jaringan */
+#netbg{color:rgba(3,105,161,.3)}
+[data-theme="dark"] #netbg{color:rgba(103,232,249,.3)}
+:root{--surface:rgba(255,255,255,.84)}
+[data-theme="dark"]{--surface:rgba(9,23,38,.78)}
+</style>
 </head>
-<body class="text-zinc-900 antialiased flex justify-center items-start sm:items-center min-h-[100dvh] sm:py-3 overflow-hidden" data-device="iphone-16-pro" data-viewport-size="393x852">
-
-    <!-- Container Utama Mobile App (Ukuran iPhone 16 Pro: 393x852) -->
-    <div id="iphone16ProContainer" class="iphone-16-pro-frame bg-[#FAF8F5] h-[100dvh] sm:h-[852px] sm:rounded-[36px] shadow-2xl relative flex flex-col border-x sm:border border-stone-200/80 overflow-hidden">
-        
-        <!-- Header Minimalis Premium Putih Tulang & Oranye Hangat -->
-        <header class="pt-7 pb-4 px-5 bg-[#FAF8F5] relative z-10">
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <!-- Logo Utama Menara Tower Garis Luar Bersih -->
-                    <div class="w-11 h-11 bg-[#F3F1EC] border border-stone-200/70 rounded-[18px] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8.5 5.5a5 5 0 017 0M6 3a8.5 8.5 0 0112 0" />
-                            <circle cx="12" cy="8" r="1.5" stroke-width="1.75" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 9.5L7 21M12 9.5L17 21" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8.5 17.5h7M9.8 14h4.4" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#EA580C] truncate">
-                            HALO, IFORTE • NOC MBTS
-                        </p>
-                        <div class="flex items-center gap-1.5 mt-0.5">
-                            <h1 class="text-lg font-extrabold tracking-tight text-zinc-900 leading-tight truncate">Monitoring MBTS IFORTE</h1>
-                            <span class="text-[9px] font-bold bg-[#FFF3EB] text-[#EA580C] px-1.5 py-0.5 rounded-md border border-orange-200/70 shrink-0">v1.2</span>
-                        </div>
-                        <p class="text-xs text-zinc-500 font-medium flex items-center gap-1.5 mt-0.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block pulse-dot"></span>
-                            <span>Online • <span id="headerHostCount" class="font-semibold text-zinc-700">132</span> Host Active</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Profil Avatar Bulat dengan Titik Notifikasi Oranye + Aksi Sync -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="refreshData()" id="refreshBtn" title="Sinkronisasi datacacti" class="w-10 h-10 bg-[#F3F1EC] hover:bg-stone-200/70 active:scale-95 rounded-full flex items-center justify-center transition text-zinc-700 border border-stone-200/60">
-                        <svg id="refreshIcon" class="w-4 h-4 text-zinc-700 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                    </button>
-                    <button onclick="openPreviewSampleModal()" id="sampleImgBtn" title="Profil & Pratinjau NOC" class="relative w-10 h-10 rounded-full bg-[#F3F1EC] border border-stone-200/80 flex items-center justify-center text-[10px] font-extrabold text-zinc-800 active:scale-95 transition">
-                        IFORTE
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#EA580C] ring-2 ring-[#FAF8F5] absolute top-0 right-0"></span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Kolom Pencarian Besar dengan Sudut Membulat (Ikon Search & Scan/Reset) -->
-            <div class="mt-4 relative z-10">
-                <div class="flex items-center gap-2 soft-surface rounded-[20px] px-3.5 py-2 focus-within:bg-white focus-within:border-orange-300 transition">
-                    <svg class="w-4 h-4 text-zinc-400 shrink-0 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <input type="text" id="searchInput" oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') executeSearch()" placeholder="Cari site, host Cacti, atau ID site..." 
-                        class="w-full bg-transparent text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none py-1">
-                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden text-zinc-400 hover:text-zinc-700 p-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                    <button onclick="executeSearch()" id="searchOkBtn" title="Scan / Cari Site" class="w-8 h-8 rounded-[14px] bg-white hover:bg-orange-50 text-zinc-700 hover:text-[#EA580C] border border-stone-200/70 flex items-center justify-center transition shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 7V5a2 2 0 012-2h2M16 3h2a2 2 0 012 2v2M4 17v2a2 2 0 002 2h2M20 17v2a2 2 0 01-2 2h-2M7 12h10" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- Kartu Ringkasan Status 132 Site (Total / Up / Warn / Down) -->
-        <section class="px-5 relative z-20">
-            <div class="grid grid-cols-4 gap-2.5">
-                <!-- Total -->
-                <button onclick="filterByStatus('ALL')" id="card-ALL" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-[#EA580C] text-left">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold text-zinc-500">Total</span>
-                        <span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>
-                    </div>
-                    <div class="text-xl font-extrabold text-zinc-900" id="count-total">132</div>
-                    <div class="text-[10px] text-[#EA580C] font-semibold mt-0.5">132 Site</div>
-                </button>
-
-                <!-- Up -->
-                <button onclick="filterByStatus('UP')" id="card-UP" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-transparent hover:border-emerald-200 text-left">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold text-zinc-500">Up</span>
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    </div>
-                    <div class="text-xl font-extrabold text-emerald-600" id="count-up">121</div>
-                    <div class="text-[10px] text-emerald-600/80 font-medium mt-0.5">Normal</div>
-                </button>
-
-                <!-- Warn -->
-                <button onclick="filterByStatus('WARN')" id="card-WARN" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-transparent hover:border-amber-200 text-left">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold text-zinc-500">Warn</span>
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                    </div>
-                    <div class="text-xl font-extrabold text-amber-500" id="count-warn">7</div>
-                    <div class="text-[10px] text-amber-600/80 font-medium mt-0.5">Thold</div>
-                </button>
-
-                <!-- Down -->
-                <button onclick="filterByStatus('DOWN')" id="card-DOWN" class="status-card soft-card ios-press p-3 rounded-[20px] border-2 border-transparent hover:border-rose-200 text-left">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[11px] font-semibold text-zinc-500">Down</span>
-                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                    </div>
-                    <div class="text-xl font-extrabold text-rose-600" id="count-down">4</div>
-                    <div class="text-[10px] text-rose-600/80 font-medium mt-0.5">Offline</div>
-                </button>
-            </div>
-        </section>
-
-        <!-- KONTEN UTAMA -->
-        <main id="mainContentArea" class="flex-1 min-h-0 overflow-y-auto px-5 pt-5 main-bottom-pad">
-            
-            <!-- VIEW 1: DASHBOARD 132 SITE -->
-            <div id="view-dashboard" class="space-y-5 tab-panel-enter">
-                <!-- Banner Krem Hangat Lembut: Ketersediaan 132 Site (Disembunyikan) -->
-                <div class="hidden bg-[#FFF7ED] border border-orange-200/60 p-4 rounded-[24px] shadow-xs">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#EA580C]">
-                                CEPAT. AMAN. ANDAL.
-                            </span>
-                            <h2 class="text-base font-extrabold text-zinc-900 mt-0.5">
-                                Ketersediaan <span id="slaPercent" class="text-[#EA580C]">96.9</span>% dari 132 Site
-                            </h2>
-                            <p class="text-xs text-zinc-600 mt-1 leading-relaxed">
-                                Pemantauan langsung tab <span class="font-semibold text-zinc-800">datacacti</span> &amp; riwayat <span class="font-semibold text-zinc-800">logcacti</span>.
-                            </p>
-                        </div>
-                        <button onclick="switchTab('sites')" class="text-xs font-bold text-[#EA580C] hover:text-orange-700 whitespace-nowrap pt-0.5">
-                            Lihat 132 Site &rarr;
-                        </button>
-                    </div>
-
-                    <!-- Progress Bar Status 132 Site -->
-                    <div class="w-full h-2.5 bg-white/90 rounded-full overflow-hidden flex gap-0.5 mt-3.5 p-0.5 border border-orange-100">
-                        <div id="bar-up" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 91.7%"></div>
-                        <div id="bar-warn" class="bg-amber-400 h-full rounded-full transition-all duration-500" style="width: 5.3%"></div>
-                        <div id="bar-down" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 3.0%"></div>
-                    </div>
-                    <div class="flex items-center justify-between text-[11px] text-zinc-600 mt-2.5 font-medium">
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Up (<span id="lbl-up">121</span>)</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Warn (<span id="lbl-warn">7</span>)</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Down (<span id="lbl-down">4</span>)</span>
-                        <span class="text-[10px] text-zinc-400" id="lastSyncTime">Sync: Baru saja</span>
-                    </div>
-                </div>
-
-                <!-- Menu List Site DOWN & WARN dari Log History (Hilang dalam 5 detik setelah RECOVERY) -->
-                <div class="soft-card p-4 rounded-[24px]">
-                    <div class="flex items-center justify-between mb-3.5 gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-[#EA580C] pulse-dot shrink-0"></span>
-                            <div class="min-w-0">
-                                <h3 class="text-xs font-extrabold text-zinc-800 uppercase tracking-wider truncate">List Site Down &amp; Warn</h3>
-                                <p class="text-[10px] text-zinc-400 font-medium truncate">Sumber: Log History • 5/hal • Hilang 5 dtk saat Recovery</p>
-                            </div>
-                        </div>
-                        <span id="activeAlertTotalBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF3EB] text-[#EA580C] border border-orange-200/80 shrink-0">
-                            0 Gangguan
-                        </span>
-                    </div>
-
-                    <div id="dashboardAlertList" class="space-y-2.5 max-h-[34rem] overflow-y-auto pr-0.5"></div>
-
-                    <div id="dashboardAlertPagination" class="hidden mt-3 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                        <button onclick="changeDashboardAlertPage(-1)" id="dashAlertPrevBtn" class="px-3 py-1.5 text-[11px] font-bold rounded-xl border border-stone-200 bg-white text-zinc-700 hover:bg-stone-50 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95">
-                            &larr; Sebelumnya
-                        </button>
-                        <span id="dashAlertPageInfo" class="text-[11px] font-bold text-zinc-500">
-                            Hal 1 / 1
-                        </span>
-                        <button onclick="changeDashboardAlertPage(1)" id="dashAlertNextBtn" class="px-3 py-1.5 text-[11px] font-bold rounded-xl border border-orange-200 bg-[#FFF3EB] text-[#EA580C] hover:bg-orange-100 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95">
-                            Berikutnya &rarr;
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW 2: DAFTAR 132 SITE -->
-            <div id="view-sites" class="hidden space-y-3 view-animate">
-                <div class="flex items-center justify-between">
-                    <h2 id="listHeaderTitle" class="text-sm font-extrabold text-zinc-800">Semua Cacti Host (132)</h2>
-                    <span id="showingCountText" class="text-xs font-semibold text-zinc-500">Ditemukan 132 site</span>
-                </div>
-                <div id="siteListContainer" class="space-y-2.5"></div>
-                <div id="emptyState" class="hidden soft-card p-8 rounded-[22px] text-center">
-                    <p class="text-sm font-bold text-zinc-700">Site tidak ditemukan</p>
-                    <p class="text-xs text-zinc-500 mt-1">Coba kata kunci lain atau reset filter status.</p>
-                    <button onclick="resetFilters()" class="mt-3 px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold active:scale-95 transition">
-                        Reset Filter
-                    </button>
-                </div>
-                <div id="sitePagination" class="hidden pt-2 flex items-center justify-between gap-2">
-                    <button onclick="changeSitePage(-1)" id="sitePrevBtn" class="px-3 py-1.5 text-[11px] font-bold rounded-xl border border-stone-200 bg-white text-zinc-700 hover:bg-stone-50 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95">
-                        &larr; Sebelumnya
-                    </button>
-                    <span id="sitePageInfo" class="text-[11px] font-bold text-zinc-500">
-                        Hal 1 / 1
-                    </span>
-                    <button onclick="changeSitePage(1)" id="siteNextBtn" class="px-3 py-1.5 text-[11px] font-bold rounded-xl border border-orange-200 bg-[#FFF3EB] text-[#EA580C] hover:bg-orange-100 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95">
-                        Berikutnya &rarr;
-                    </button>
-                </div>
-                <div id="loadMoreContainer" class="hidden pt-1 text-center">
-                    <button onclick="loadMoreSites()" class="w-full py-2.5 rounded-2xl bg-white border border-stone-200 text-xs font-bold text-zinc-700 hover:bg-stone-50 active:scale-98 transition">
-                        Tampilkan Lebih Banyak
-                    </button>
-                </div>
-            </div>
-
-            <!-- VIEW 3: LOG HISTORY (logcacti) -->
-            <div id="view-logs" class="hidden space-y-3 view-animate">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-extrabold text-zinc-800">Log History (logcacti)</h2>
-                    <span id="logCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF3EB] text-[#EA580C] border border-orange-200/80">
-                        0 Events (1H)
-                    </span>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 bg-[#F3F1EC] p-1 rounded-2xl border border-stone-200/70">
-                    <button onclick="setLogDaysFilter(1)" id="log-filter-1" class="log-filter-btn py-1.5 text-xs rounded-xl bg-white text-[#EA580C] font-bold shadow-xs transition">1 Hari</button>
-                    <button onclick="setLogDaysFilter(7)" id="log-filter-7" class="log-filter-btn py-1.5 text-xs rounded-xl text-zinc-600 font-semibold transition">7 Hari</button>
-                    <button onclick="setLogDaysFilter(30)" id="log-filter-30" class="log-filter-btn py-1.5 text-xs rounded-xl text-zinc-600 font-semibold transition">30 Hari</button>
-                </div>
-                <div id="globalLogContainer" class="space-y-2.5"></div>
-                <div id="logPagination" class="hidden pt-2 flex items-center justify-between gap-2">
-                    <button onclick="changeLogPage(-1)" id="logPrevBtn" class="px-3 py-1.5 text-[11px] font-bold rounded-xl border border-stone-200 bg-white text-zinc-700 hover:bg-stone-50 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95">
-                        &larr; Sebelumnya
-                    </button>
-                    <span id="logPageInfo" class="text-[11px] font-bold text-zinc-500">
-                        Hal 1 / 1
-                    </span>
-                    <button onclick="changeLogPage(1)" id="logNextBtn" class="px-3 py-1.5 text-[11px] font-bold rounded-xl border border-orange-200 bg-[#FFF3EB] text-[#EA580C] hover:bg-orange-100 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95">
-                        Berikutnya &rarr;
-                    </button>
-                </div>
-            </div>
-        </main>
-
-        <!-- Toast Notifikasi -->
-        <div id="toastNotification" class="opacity-0 pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-opacity duration-300 whitespace-nowrap">
-            <span id="toastText">Sinkronisasi selesai</span>
-        </div>
-        <!-- Bottom Navigation Bar Terkunci di Dasar Frame dengan Posisi Sedikit Naik -->
-        <nav class="shrink-0 w-full iphone-16-pro-nav bg-white/95 backdrop-blur-xl border-t border-stone-200/80 px-4 pt-2.5 nav-safe-pb z-30 shadow-[0_-8px_24px_-12px_rgba(24,24,27,0.12)] sm:rounded-b-[36px]">
-            <div class="relative grid grid-cols-3 items-center bg-[#F6F4EF] p-1 rounded-2xl border border-stone-200/70">
-                <div id="bottomSlideIndicator" class="nav-pill-slider absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-xl bg-[#FFF3EB] border border-orange-200/80 shadow-2xs pointer-events-none" style="transform: translateX(0%);"></div>
-
-                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="relative z-10 flex flex-col items-center justify-center py-1.5 text-[#EA580C] font-semibold transition ios-press">
-                    <div id="tab-dashboard-icon" class="w-7 h-6 rounded-lg flex items-center justify-center transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
-                    </div>
-                    <span class="text-[11px] leading-tight mt-0.5">Beranda</span>
-                </button>
-
-                <!-- Tombol Detail di Posisi Tengah dengan Gaya Ikon Seragam -->
-                <button onclick="switchTab('sites')" id="tab-sites" title="Lihat Detail Site" class="relative z-10 flex flex-col items-center justify-center py-1.5 text-zinc-500 font-medium transition ios-press">
-                    <div id="tab-sites-icon" class="w-7 h-6 rounded-lg flex items-center justify-center transition">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.5 5.5a5 5 0 017 0M6 3a8.5 8.5 0 0112 0" />
-                            <circle cx="12" cy="8" r="1.5" stroke-width="1.8" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9.5L7 21M12 9.5L17 21" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8.5 17.5h7M9.8 14h4.4" />
-                        </svg>
-                    </div>
-                    <span class="text-[11px] leading-tight mt-0.5">Detail</span>
-                </button>
-
-                <button onclick="switchTab('logs')" id="tab-logs" class="relative z-10 flex flex-col items-center justify-center py-1.5 text-zinc-500 font-medium transition ios-press">
-                    <div id="tab-logs-icon" class="w-7 h-6 rounded-lg flex items-center justify-center transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <span class="text-[11px] leading-tight mt-0.5">History</span>
-                </button>
-            </div>
-        </nav>
-
-        <!-- Modal Detail Site -->
-        <div id="siteDetailModal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-            <div class="w-full max-w-md bg-white rounded-[24px] p-5 shadow-2xl border border-stone-200 max-h-[88vh] overflow-y-auto">
-                <div class="flex items-start justify-between gap-3 pb-3 border-b border-stone-100">
-                    <div class="flex items-center gap-3">
-                        <div id="modalTowerIcon" class="w-12 h-12 rounded-2xl bg-[#FFF3EB] border border-orange-200/70 flex items-center justify-center shrink-0"></div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span id="modalSiteId" class="text-xs font-extrabold text-[#EA580C]"></span>
-                                <span id="modalStatusBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full"></span>
-                            </div>
-                            <h3 id="modalSiteName" class="text-base font-extrabold text-zinc-900 mt-0.5"></h3>
-                            <p id="modalRegion" class="text-xs text-zinc-500"></p>
-                        </div>
-                    </div>
-                    <button onclick="closeDetailModal()" class="p-1.5 rounded-xl text-zinc-400 hover:bg-stone-100 hover:text-zinc-700 transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5 mt-4 text-xs">
-                    <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                        <span class="text-zinc-400 block text-[11px]">Node / Host</span>
-                        <span id="modalNodeHost" class="font-bold text-zinc-800 mt-0.5 block break-words"></span>
-                    </div>
-                    <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                        <span class="text-zinc-400 block text-[11px]">Interface</span>
-                        <span id="modalInterface" class="font-bold text-zinc-800 mt-0.5 block break-words"></span>
-                    </div>
-                    <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                        <span class="text-zinc-400 block text-[11px]">Sistem</span>
-                        <span id="modalSistem" class="font-bold text-zinc-800 mt-0.5 block break-words"></span>
-                    </div>
-                    <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                        <span class="text-zinc-400 block text-[11px]">Site ID</span>
-                        <span id="modalDetailSiteId" class="font-bold text-zinc-800 mt-0.5 block break-words"></span>
-                    </div>
-                    <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                        <span class="text-zinc-400 block text-[11px]">Nama Site</span>
-                        <span id="modalDetailNamaSite" class="font-bold text-zinc-800 mt-0.5 block break-words"></span>
-                    </div>
-                    <div class="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                        <span class="text-zinc-400 block text-[11px]">Keterangan</span>
-                        <span id="modalKeterangan" class="font-bold text-zinc-800 mt-0.5 block break-words"></span>
-                    </div>
-                </div>
-
-                <div class="mt-3 bg-[#FAF8F5] px-3.5 py-2.5 rounded-2xl border border-stone-100 flex items-center justify-between gap-2 text-xs">
-                    <span class="text-zinc-500 shrink-0">FO</span>
-                    <span id="modalFo" class="font-mono font-semibold text-zinc-700 text-right break-words"></span>
-                </div>
-
-                <!-- Grafik RRD Ringkas -->
-                <div class="mt-4 bg-[#FAF8F5] p-3 rounded-2xl border border-stone-100">
-                    <div class="flex items-center justify-between text-[11px] text-zinc-500 mb-2">
-                        <span class="font-bold text-zinc-700">Trafik RRD (Statis)</span>
-                        <div class="flex items-center gap-3 font-semibold">
-                            <span class="text-[#EA580C]">Inbound Current</span>
-                            <span class="text-zinc-900">Outbound Current</span>
-                        </div>
-                    </div>
-                    <svg viewBox="0 0 300 80" class="w-full h-20 overflow-visible">
-                        <path id="rrdInboundPath" d="M0,80 L0,34 L45,28 L90,38 L135,22 L180,29 L225,18 L270,25 L300,20 L300,80 Z" fill="rgba(234, 88, 12, 0.14)" stroke="#EA580C" stroke-width="2" />
-                        <path id="rrdOutboundPath" d="M0,56 L45,50 L90,58 L135,44 L180,49 L225,40 L270,45 L300,42" fill="none" stroke="#18181b" stroke-width="1.5" stroke-dasharray="4 3" />
-                    </svg>
-                </div>
-
-                <div class="mt-4">
-                    <h4 class="text-xs font-extrabold text-zinc-700 uppercase tracking-wider mb-2">Catatan Site</h4>
-                    <div id="modalSiteLogs" class="space-y-2"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal Pratinjau Profil & Ringkasan -->
-        <div id="sampleImageModal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="w-full max-w-sm bg-white rounded-[24px] p-5 shadow-2xl border border-stone-200">
-                <div class="flex items-center justify-between pb-3 border-b border-stone-100">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#EA580C]">PROFIL OPERATOR</span>
-                        <h3 class="text-sm font-extrabold text-zinc-900">IFORTE • Monitoring MBTS IFORTE</h3>
-                    </div>
-                    <button onclick="closePreviewSampleModal()" class="p-1.5 rounded-xl text-zinc-400 hover:bg-stone-100 hover:text-zinc-700">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-                <p class="text-xs text-zinc-600 mt-3 leading-relaxed">
-                    Antarmuka selaras dengan desain minimalis putih tulang &amp; oranye hangat untuk pemantauan 132 site dari tab <span class="font-semibold text-zinc-800">datacacti</span> dan riwayat <span class="font-semibold text-zinc-800">logcacti</span>.
-                </p>
-                <div class="mt-4 flex justify-end gap-2">
-                    <button onclick="closePreviewSampleModal()" class="px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-bold active:scale-95 transition">
-                        Tutup
-                    </button>
-                </div>
-            </div>
-        </div>
-
+<body>
+<div class="app" id="app">
+  <svg id="netbg" aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="5 5" d="M75 180C130 230 150 270 165 300M300 165C270 220 250 260 240 298M180 330C160 380 120 390 100 428M255 330C280 355 310 365 325 398M95 481C95 520 95 550 95 588M325 548C320 580 305 590 302 612M162 448C220 450 250 460 292 465"/><g transform="translate(62,95)"><path d="M0 0L-30 135M0 0L30 135M-7 32H7M-13 60H13M-19 88H19M-26 118H26M-7 32L13 60M7 32L-13 60M-13 60L19 88M13 60L-19 88M-19 88L26 118M19 88L-26 118M0 0V-14"/><rect x="-17" y="4" width="7" height="24" rx="2"/><rect x="10" y="4" width="7" height="24" rx="2"/><path d="M-24 2Q-32 15-24 30M-33-5Q-46 15-33 38M24 2Q32 15 24 30M33-5Q46 15 33 38"/><text x="0" y="151" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">TOWER MBTS</text></g><g transform="translate(330,150)"><path d="M-22-30A36 36 0 0 0 26 22Z"/><path d="M2-4L24-26M0 8L-10 46M-26 46H10"/><circle cx="26" cy="-28" r="4"/><text x="-4" y="62" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">MICROWAVE</text></g><g transform="translate(215,300)"><rect x="-55" y="0" width="110" height="30" rx="6"/><path d="M-40 0L-48-28M40 0L48-28"/><circle cx="-42" cy="15" r="1.8" fill="currentColor"/><circle cx="-35" cy="15" r="1.8" fill="currentColor"/><circle cx="-28" cy="15" r="1.8" fill="currentColor"/><circle cx="-21" cy="15" r="1.8" fill="currentColor"/><circle cx="-14" cy="15" r="1.8" fill="currentColor"/><path d="M14 15H42M36 10L42 15L36 20"/><text x="0" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">ROUTER</text></g><g transform="translate(92,430)"><rect x="-70" y="0" width="140" height="34" rx="5"/><rect x="-60" y="6" width="9" height="8" rx="1"/><rect x="-60" y="19" width="9" height="8" rx="1"/><rect x="-47" y="6" width="9" height="8" rx="1"/><rect x="-47" y="19" width="9" height="8" rx="1"/><rect x="-34" y="6" width="9" height="8" rx="1"/><rect x="-34" y="19" width="9" height="8" rx="1"/><rect x="-21" y="6" width="9" height="8" rx="1"/><rect x="-21" y="19" width="9" height="8" rx="1"/><rect x="-8" y="6" width="9" height="8" rx="1"/><rect x="-8" y="19" width="9" height="8" rx="1"/><rect x="5" y="6" width="9" height="8" rx="1"/><rect x="5" y="19" width="9" height="8" rx="1"/><rect x="18" y="6" width="9" height="8" rx="1"/><rect x="18" y="19" width="9" height="8" rx="1"/><rect x="31" y="6" width="9" height="8" rx="1"/><rect x="31" y="19" width="9" height="8" rx="1"/><circle cx="52" cy="11" r="1.8" fill="currentColor"/><circle cx="59" cy="11" r="1.8" fill="currentColor"/><circle cx="52" cy="23" r="1.8" fill="currentColor"/><circle cx="59" cy="23" r="1.8" fill="currentColor"/><text x="0" y="49" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">SWITCH</text></g><g transform="translate(330,400)"><rect x="-36" y="0" width="72" height="128" rx="5"/><rect x="-28" y="8" width="56" height="17" rx="2"/><circle cx="-21" cy="16.5" r="1.8" fill="currentColor"/><circle cx="-14" cy="16.5" r="1.8" fill="currentColor"/><circle cx="-7" cy="16.5" r="1.8" fill="currentColor"/><path d="M6 16.5H22"/><rect x="-28" y="31" width="56" height="17" rx="2"/><circle cx="-21" cy="39.5" r="1.8" fill="currentColor"/><circle cx="-14" cy="39.5" r="1.8" fill="currentColor"/><circle cx="-7" cy="39.5" r="1.8" fill="currentColor"/><path d="M6 39.5H22"/><rect x="-28" y="54" width="56" height="17" rx="2"/><circle cx="-21" cy="62.5" r="1.8" fill="currentColor"/><circle cx="-14" cy="62.5" r="1.8" fill="currentColor"/><circle cx="-7" cy="62.5" r="1.8" fill="currentColor"/><path d="M6 62.5H22"/><rect x="-28" y="77" width="56" height="17" rx="2"/><circle cx="-21" cy="85.5" r="1.8" fill="currentColor"/><circle cx="-14" cy="85.5" r="1.8" fill="currentColor"/><circle cx="-7" cy="85.5" r="1.8" fill="currentColor"/><path d="M6 85.5H22"/><rect x="-28" y="100" width="56" height="17" rx="2"/><circle cx="-21" cy="108.5" r="1.8" fill="currentColor"/><circle cx="-14" cy="108.5" r="1.8" fill="currentColor"/><circle cx="-7" cy="108.5" r="1.8" fill="currentColor"/><path d="M6 108.5H22"/><text x="0" y="143" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">SERVER / BTS RACK</text></g><g transform="translate(95,590)"><rect x="-56" y="0" width="112" height="44" rx="5"/><circle cx="-40" cy="16" r="5"/><path d="M-40 21C-40 62 -10 54 -10 80"/><circle cx="-24" cy="16" r="5"/><path d="M-24 21C-24 62 -2 54 -2 80"/><circle cx="-8" cy="16" r="5"/><path d="M-8 21C-8 62 6 54 6 80"/><circle cx="8" cy="16" r="5"/><path d="M8 21C8 62 14 54 14 80"/><circle cx="24" cy="16" r="5"/><path d="M24 21C24 62 22 54 22 80"/><circle cx="40" cy="16" r="5"/><path d="M40 21C40 62 30 54 30 80"/><text x="0" y="97" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">OTB / FO</text></g><g transform="translate(300,620)"><rect x="-44" y="0" width="88" height="46" rx="6"/><path d="M-30-6H-16V0M16 0V-6H30V0M4 8L-8 25H2L-4 39L12 19H2Z"/><text x="0" y="61" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none">RECTIFIER / BATERAI</text></g><g stroke="none"><path fill="#00cf50" fill-opacity=".22" d="M0 844V770L30 752L55 764L85 728L115 741L145 716L175 748L205 735L240 705L270 722L300 712L330 742L360 726L390 738V844Z"/></g><path stroke="#3b82f6" d="M0 805L35 796L70 808L105 782L140 794L175 778L210 800L250 772L285 788L320 776L355 795L390 784"/></svg>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <path d="M8.5 6a5 5 0 0 1 7 0M6 3.5a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="8.5" r="1.4" fill="currentColor"/>
+          <path d="M12 10L7.5 21M12 10l4.5 11M9 17.5h6M10.2 14h3.6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MBTS IFORTE</h1>
+        <div class="live"><span class="dot live" id="liveDot"></span><span id="syncLabel">Menghubungkan...</span></div>
+      </div>
     </div>
-
-    <script>
-        // --- 1. KONFIGURASI & DATA 132 SITE CACTI ---
-        const regions = [
-            { code: 'JKT', name: 'Jakarta Pusat', lat: -6.1865, lng: 106.8341 },
-            { code: 'JKS', name: 'Jakarta Selatan', lat: -6.2615, lng: 106.8106 },
-            { code: 'BKS', name: 'Bekasi Kota', lat: -6.2383, lng: 106.9756 },
-            { code: 'DPK', name: 'Depok', lat: -6.4025, lng: 106.7942 },
-            { code: 'TGR', name: 'Tangerang', lat: -6.1702, lng: 106.6403 },
-            { code: 'BGR', name: 'Bogor', lat: -6.5971, lng: 106.8060 },
-            { code: 'BDG', name: 'Bandung', lat: -6.9175, lng: 107.6191 },
-            { code: 'KRW', name: 'Karawang', lat: -6.3227, lng: 107.3376 }
-        ];
-
-        const landmarks = [
-            'Sudirman', 'Gatot Subroto', 'Thamrin', 'Kemang', 'Cibubur', 'Summarecon',
-            'Margonda', 'Serpong', 'BSD City', 'Pajajaran', 'Dago', 'Pasteur',
-            'Cikarang', 'Harapan Indah', 'Kelapa Gading', 'Senayan', 'Kuningan', 'Bintaro'
-        ];
-
-        const towerTypes = [
-            'Cacti-SST-42m', 'Cacti-Monopole-30m', 'Cacti-GuyedMast-50m', 'Cacti-Rooftop-18m'
-        ];
-
-        let allSites = [];
-        let globalLogs = [];
-        let currentFilter = 'ALL';
-        let searchQuery = '';
-        let siteCurrentPage = 1;
-        const SITES_PER_PAGE = 5;
-        let visibleCount = SITES_PER_PAGE;
-        let currentLogDays = 1;
-        let logCurrentPage = 1;
-        const LOGS_PER_PAGE = 5;
-        let dashboardAlertPage = 1;
-        const DASHBOARD_ALERTS_PER_PAGE = 5;
-        const RECOVERY_DISPLAY_DURATION_MS = 5000;
-        const TAB_ORDER = ['dashboard', 'sites', 'logs'];
-        let swipeStartX = 0;
-        let swipeStartY = 0;
-
-        const recoveringAlertMap = new Map();
-        const previousLogAlertStateMap = new Map();
-
-        function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function getTowerSvg(sizeClass = 'w-6 h-6') {
-            return `
-                <svg class="${sizeClass} text-[#EA580C]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.5 5.5a5 5 0 017 0M6 3a8.5 8.5 0 0112 0" />
-                    <circle cx="12" cy="8" r="1.5" fill="currentColor" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9.5L7 21M12 9.5L17 21" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8.5 17.5h7M9.8 14h4.4M8.5 17.5l5.7-3.5M15.5 17.5l-5.7-3.5" />
-                </svg>
-            `;
-        }
-
-        function generateSitesData() {
-            const downIndices = [4, 27, 68, 112];
-            const warnIndices = [2, 15, 33, 49, 74, 95, 124];
-
-            allSites = [];
-            globalLogs = [];
-
-            for (let i = 1; i <= 132; i++) {
-                const region = regions[(i - 1) % regions.length];
-                const landmark = landmarks[(i * 3) % landmarks.length];
-                const paddedNum = String(i).padStart(3, '0');
-                const siteId = `${region.code}-${paddedNum}`;
-                const siteName = `Tower ${landmark} ${Math.ceil(i / 8)}`;
-                const hostId = 100 + i;
-                const hostName = `${region.code.toLowerCase()}-host-${paddedNum}`;
-                const interfaceName = `GigabitEthernet0/0/${(i % 8) + 1}`;
-                const techInfo = i % 2 === 0 ? 'LTE, 5G' : '3G, LTE';
-                const foInfo = towerTypes[i % towerTypes.length];
-
-                let status = 'UP';
-                let latency = Math.floor(Math.random() * 22) + 8;
-                let inbound = Math.floor(Math.random() * 550) + 180;
-                let outbound = Math.floor(inbound * 0.45);
-                let uptime = (99.85 + Math.random() * 0.14).toFixed(2) + '%';
-                let power = (53.2 + Math.random() * 0.8).toFixed(1) + ' V (PLN)';
-                let snmpStatus = 'SNMPv2c OK';
-                let keterangan = 'Operasional normal pada tab datacacti';
-                let siteLogs = [];
-
-                if (downIndices.includes(i)) {
-                    status = 'DOWN';
-                    latency = 0;
-                    inbound = 0;
-                    outbound = 0;
-                    uptime = '84.10%';
-                    power = '0.0 V (Offline)';
-                    snmpStatus = 'SNMP Timeout';
-                    keterangan = `Site DOWN pada ${siteId} • Host ${hostName} timeout`;
-                    siteLogs = [
-                        { time: 'Hari ini, 10:14', daysAgo: 0, type: 'DOWN', statusLabel: 'DOWN', msg: `Cacti Host Down: ICMP Ping & SNMP Timeout pada ${siteId}` },
-                        { time: 'Hari ini, 10:11', daysAgo: 0, type: 'WARN', statusLabel: 'WARN', msg: 'Thold Alert: Rectifier DC Battery Drop < 46.0V' },
-                        { time: '4 hari lalu', daysAgo: 4, type: 'UP', statusLabel: 'RECOVERY', msg: 'Cacti Spine Poller normal (18ms)' }
-                    ];
-                } else if (warnIndices.includes(i)) {
-                    status = 'WARN';
-                    latency = Math.floor(Math.random() * 140) + 125;
-                    inbound = Math.floor(Math.random() * 120) + 780;
-                    outbound = Math.floor(inbound * 0.6);
-                    uptime = '98.45%';
-                    power = '48.2 V (Battery Backup)';
-                    snmpStatus = 'High Latency';
-                    keterangan = `Peringatan Thold pada ${interfaceName} (${siteId})`;
-                    siteLogs = [
-                        { time: 'Hari ini, 11:02', daysAgo: 0, type: 'WARN', statusLabel: 'WARN', msg: `Thold Triggered: Ping Latency (${latency}ms) / Traffic > 85%` },
-                        { time: 'Hari ini, 09:40', daysAgo: 0, type: 'WARN', statusLabel: 'WARN', msg: 'SNMP Polling time melambat (> 120ms)' },
-                        { time: '12 hari lalu', daysAgo: 12, type: 'UP', statusLabel: 'RECOVERY', msg: 'Link backup aktif stabil' }
-                    ];
-                } else {
-                    siteLogs = [
-                        { time: 'Hari ini, 08:00', daysAgo: 0, type: 'UP', statusLabel: 'UP', msg: 'Cacti Spine Poller OK (RRD Updated)' },
-                        { time: '18 hari lalu', daysAgo: 18, type: 'UP', statusLabel: 'UP', msg: 'Pemeliharaan rutin perangkat router & RRD graph' }
-                    ];
-                }
-
-                const siteObj = {
-                    index: i,
-                    hostId: hostId,
-                    id: siteId,
-                    name: siteName,
-                    hostName: hostName,
-                    interfaceName: interfaceName,
-                    techInfo: techInfo,
-                    keterangan: keterangan,
-                    fo: foInfo,
-                    region: region.name,
-                    status: status,
-                    latency: latency,
-                    inbound: inbound,
-                    outbound: outbound,
-                    uptime: uptime,
-                    power: power,
-                    snmpStatus: snmpStatus,
-                    ip: `10.${20 + (i % 10)}.${100 + (i % 150)}.${(i % 250) + 1}`,
-                    towerType: foInfo,
-                    coords: `${(region.lat + (i * 0.0012)).toFixed(4)}, ${(region.lng + (i * 0.0015)).toFixed(4)}`,
-                    logs: siteLogs
-                };
-
-                allSites.push(siteObj);
-
-                if (status !== 'UP') {
-                    siteLogs.forEach(log => {
-                        globalLogs.push({
-                            siteId: siteId,
-                            siteName: siteName,
-                            region: region.name,
-                            time: log.time,
-                            daysAgo: log.daysAgo,
-                            type: log.type,
-                            statusLabel: log.statusLabel,
-                            msg: log.msg
-                        });
-                    });
-                }
-            }
-
-            const extraHistoryLogs = [
-                { siteId: 'JKT-001', siteName: 'Tower Sudirman 1', region: 'Jakarta Pusat', time: 'Hari ini, 07:30', daysAgo: 0, type: 'UP', statusLabel: 'RECOVERY', msg: 'Cacti Poller Cache rebuilt & RRD sync selesai' },
-                { siteId: 'BDG-015', siteName: 'Tower Dago 2', region: 'Bandung', time: '2 hari lalu', daysAgo: 2, type: 'WARN', statusLabel: 'WARN', msg: 'Thold Alert: Interface Gi0/1 Utilization mencapai 88%' },
-                { siteId: 'BKS-027', siteName: 'Tower Summarecon 4', region: 'Bekasi Kota', time: '3 hari lalu', daysAgo: 3, type: 'DOWN', statusLabel: 'DOWN', msg: 'Host Down terdeteksi selama 12 menit (Pemadaman PLN)' },
-                { siteId: 'DPK-004', siteName: 'Tower Margonda 1', region: 'Depok', time: '5 hari lalu', daysAgo: 5, type: 'UP', statusLabel: 'RECOVERY', msg: 'Pemulihan jalur fiber optik & SNMP kembali normal' },
-                { siteId: 'TGR-049', siteName: 'Tower BSD City 7', region: 'Tangerang', time: '6 hari lalu', daysAgo: 6, type: 'WARN', statusLabel: 'WARN', msg: 'Packet loss terdeteksi 4.2% pada polling Cacti' },
-                { siteId: 'BGR-068', siteName: 'Tower Pajajaran 9', region: 'Bogor', time: '14 hari lalu', daysAgo: 14, type: 'DOWN', statusLabel: 'DOWN', msg: 'Cacti Thold Critical: Link Metro-E terputus' },
-                { siteId: 'KRW-112', siteName: 'Tower Cikarang 14', region: 'Karawang', time: '21 hari lalu', daysAgo: 21, type: 'WARN', statusLabel: 'WARN', msg: 'Suhu shelter outdoor melewati ambang batas 38°C' },
-                { siteId: 'JKS-033', siteName: 'Tower Kemang 5', region: 'Jakarta Selatan', time: '27 hari lalu', daysAgo: 27, type: 'UP', statusLabel: 'RECOVERY', msg: 'Upgrade firmware router & kalibrasi sensor SNMP' }
-            ];
-
-            globalLogs.push(...extraHistoryLogs);
-        }
-
-        function mapDatacactiRowsToSites(dataRows, headers = []) {
-            if (!Array.isArray(dataRows) || dataRows.length === 0) {
-                return [];
-            }
-
-            const headerMap = {};
-            headers.forEach((h, idx) => {
-                headerMap[String(h || '').trim().toLowerCase()] = idx;
-            });
-
-            const getCell = (row, colIndex, aliases = []) => {
-                for (const alias of aliases) {
-                    const mappedIdx = headerMap[alias.toLowerCase()];
-                    if (mappedIdx !== undefined && row[mappedIdx] !== undefined && String(row[mappedIdx]).trim() !== '') {
-                        return String(row[mappedIdx]).trim();
-                    }
-                }
-                return row[colIndex] !== undefined ? String(row[colIndex]).trim() : '';
-            };
-
-            return dataRows.map((row, idx) => {
-                const i = idx + 1;
-                const fallbackRegion = regions[idx % regions.length];
-                const rawIndex = getCell(row, 0, ['no', 'index', 'id_no', 'seq']);
-                const parsedNum = parseInt(rawIndex, 10);
-                const displayNum = !isNaN(parsedNum) && parsedNum > 0 ? parsedNum : i;
-                const paddedNum = String(displayNum).padStart(3, '0');
-
-                const hostId = getCell(row, 1, ['host_id', 'hostid', 'cacti_id', 'id']) || (100 + displayNum);
-                const hostName = getCell(row, 2, ['node / host', 'node_host', 'node', 'hostname', 'host', 'device', 'acs']) || `cacti-host-${paddedNum}`;
-                const interfaceName = getCell(row, 3, ['interface', 'iface', 'port']) || 'GigabitEthernet0/0/1';
-                const techInfo = getCell(row, 4, ['sistem', 'system', 'teknologi', 'tech', 'network', 'band', 'rat']) || '3G, LTE';
-                const siteCodeRaw = getCell(row, 5, ['site id', 'site_id', 'sitecode', 'site_code', 'kode_site']) || `${fallbackRegion.code}-${paddedNum}`;
-                const siteName = getCell(row, 6, ['nama site', 'site_name', 'site name', 'tower', 'name']) || `Tower ${siteCodeRaw}`;
-                const keterangan = getCell(row, 7, ['keterangan', 'ket', 'catatan', 'notes', 'desc', 'description']) || '-';
-                const foInfo = getCell(row, 8, ['fo', 'fiber', 'fiber_optic', 'route_fo', 'jalur_fo', 'tower_type', 'type', 'structure']) || towerTypes[idx % towerTypes.length];
-
-                const rawStatus = getCell(row, 9, ['status', 'state', 'condition']).toUpperCase();
-                let status = 'UP';
-                if (rawStatus.includes('DOWN') || rawStatus.includes('OFF') || rawStatus.includes('DEAD')) {
-                    status = 'DOWN';
-                } else if (rawStatus.includes('WARN') || rawStatus.includes('THOLD') || rawStatus.includes('ALERT')) {
-                    status = 'WARN';
-                } else if (rawStatus.includes('UP') || rawStatus.includes('RECOV') || rawStatus.includes('OK')) {
-                    status = 'UP';
-                } else {
-                    if (idx === 3 || idx === 26 || idx === 67 || idx === 111) status = 'DOWN';
-                    else if ([1, 14, 32, 48, 73, 94, 123].includes(idx)) status = 'WARN';
-                }
-
-                const rawLatency = parseFloat(getCell(row, 10, ['latency', 'ping', 'rtt']));
-                const latency = !isNaN(rawLatency)
-                    ? rawLatency
-                    : (status === 'DOWN' ? 0 : (status === 'WARN' ? 165 : ((idx * 3) % 20) + 8));
-
-                const rawInbound = parseFloat(getCell(row, 11, ['inbound', 'in_mbps', 'traffic_in', 'rx']));
-                const inbound = !isNaN(rawInbound)
-                    ? rawInbound
-                    : (status === 'DOWN' ? 0 : (status === 'WARN' ? 840 : ((idx * 17) % 480) + 210));
-
-                const rawOutbound = parseFloat(getCell(row, 12, ['outbound', 'out_mbps', 'traffic_out', 'tx']));
-                const outbound = !isNaN(rawOutbound)
-                    ? rawOutbound
-                    : Math.round(inbound * 0.45);
-
-                const uptime = getCell(row, 13, ['uptime', 'sla', 'availability']) ||
-                    (status === 'DOWN' ? '84.10%' : (status === 'WARN' ? '98.45%' : '99.95%'));
-                const power = getCell(row, 14, ['power', 'rectifier', 'voltage', 'dc']) ||
-                    (status === 'DOWN' ? '0.0 V (Offline)' : (status === 'WARN' ? '48.2 V (Battery)' : '53.6 V (PLN)'));
-                const snmpStatus = getCell(row, 15, ['snmp', 'snmp_status']) ||
-                    (status === 'DOWN' ? 'SNMP Timeout' : (status === 'WARN' ? 'High Latency' : 'SNMPv2c OK'));
-                const ip = getCell(row, 16, ['ip', 'ip_address', 'mgmt_ip']) ||
-                    `10.${20 + (idx % 10)}.${100 + (idx % 150)}.${(idx % 250) + 1}`;
-                const regionName = getCell(row, 17, ['region', 'area', 'witel', 'city']) || fallbackRegion.name;
-                const coords = getCell(row, 18, ['coords', 'gps', 'latlong', 'location']) ||
-                    `${(fallbackRegion.lat + (idx * 0.0012)).toFixed(4)}, ${(fallbackRegion.lng + (idx * 0.0015)).toFixed(4)}`;
-
-                const siteLogs = [
-                    {
-                        time: 'Dari sheet datacacti',
-                        daysAgo: 0,
-                        type: status,
-                        statusLabel: status,
-                        msg: `Host ${hostName} (${interfaceName} • ${techInfo}) berstatus ${status}`
-                    }
-                ];
-
-                return {
-                    index: displayNum,
-                    hostId: hostId,
-                    id: siteCodeRaw,
-                    name: siteName,
-                    hostName: hostName,
-                    interfaceName: interfaceName,
-                    techInfo: techInfo,
-                    keterangan: keterangan,
-                    fo: foInfo,
-                    region: regionName,
-                    status: status,
-                    latency: latency,
-                    inbound: inbound,
-                    outbound: outbound,
-                    uptime: uptime,
-                    power: power,
-                    snmpStatus: snmpStatus,
-                    ip: ip,
-                    towerType: foInfo,
-                    coords: coords,
-                    logs: siteLogs
-                };
-            });
-        }
-
-        function mapLogcactiRowsToLogs(logRows, headers = []) {
-            if (!Array.isArray(logRows) || logRows.length === 0) {
-                return [];
-            }
-
-            const parseFlexibleDaysAgo = (rawTime) => {
-                const text = String(rawTime || '').trim();
-                if (!text) return 0;
-
-                let normalized = text;
-                const dmyMatch = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/);
-                if (dmyMatch) {
-                    const day = dmyMatch[1].padStart(2, '0');
-                    const month = dmyMatch[2].padStart(2, '0');
-                    const year = dmyMatch[3];
-                    normalized = `${year}-${month}-${day}${dmyMatch[4]}`;
-                }
-
-                const parsedDate = Date.parse(normalized.replace(' ', 'T'));
-                if (isNaN(parsedDate)) return 0;
-                return Math.max(0, (Date.now() - parsedDate) / (1000 * 60 * 60 * 24));
-            };
-
-            return logRows.map((row, idx) => {
-                const cells = row.map(c => (c === null || c === undefined ? '' : String(c).trim()));
-                const cactiTimeStr = cells[1] || '';
-                const botTimeStr = cells[0] || '';
-                const timeStr = cactiTimeStr || botTimeStr || `Baris #${idx + 1}`;
-                const parsedTimestamp = (() => {
-                    let normalized = timeStr;
-                    const dmyMatch = timeStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/);
-                    if (dmyMatch) {
-                        normalized = `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}${dmyMatch[4]}`;
-                    }
-                    const ts = Date.parse(normalized.replace(' ', 'T'));
-                    return isNaN(ts) ? idx : ts;
-                })();
-
-                const inboundVal = cells[5] || '';
-                const outboundVal = cells[6] || '';
-                const combinedText = cells.join(' ').toUpperCase();
-
-                const isZeroValue = (val) => {
-                    const cleaned = String(val || '')
-                        .trim()
-                        .replace(',', '.')
-                        .replace(/[^0-9.-]/g, '');
-                    if (cleaned === '') return false;
-                    const num = parseFloat(cleaned);
-                    return !isNaN(num) && num === 0;
-                };
-
-                const isInboundZero = isZeroValue(inboundVal);
-                const isOutboundZero = isZeroValue(outboundVal);
-                const isBothInboundOutboundZero = isInboundZero && isOutboundZero;
-
-                let type = 'UP';
-                let statusLabel = 'UP';
-                if (
-                    combinedText.includes('RECOVERY') ||
-                    combinedText.includes('RECOVERED') ||
-                    combinedText.includes('NORMAL') ||
-                    combinedText.includes('RESTORED')
-                ) {
-                    type = 'UP';
-                    statusLabel = 'RECOVERY';
-                } else if (isBothInboundOutboundZero) {
-                    type = 'DOWN';
-                    statusLabel = 'DOWN';
-                } else if (
-                    combinedText.includes('TRAFFIC DROP') ||
-                    combinedText.includes('INBOUND CURRENT TURUN') ||
-                    combinedText.includes('DROP') ||
-                    combinedText.includes('WARN')
-                ) {
-                    type = 'WARN';
-                    statusLabel = 'WARN';
-                } else if (
-                    combinedText.includes('LINK DOWN') ||
-                    combinedText.includes('HOST DOWN') ||
-                    combinedText.includes('TERPUTUS') ||
-                    combinedText.includes('DOWN')
-                ) {
-                    type = 'WARN';
-                    statusLabel = 'WARN';
-                }
-
-                const siteId = cells[4] || cells[1] || `GRAPH-${idx + 1}`;
-                const siteName = inboundVal || cells[2] || cells[7] || 'Site Cacti';
-                const msg = cells[7] || cells.slice(1).filter(Boolean).join(' • ') || 'Event tercatat pada tab logcacti';
-                const region = outboundVal || cells[9] || 'NOC Cacti';
-
-                return {
-                    orderIndex: idx,
-                    timestampMs: parsedTimestamp,
-                    siteId: siteId,
-                    siteName: siteName,
-                    colF: inboundVal,
-                    colG: outboundVal,
-                    region: region,
-                    time: timeStr,
-                    daysAgo: parseFlexibleDaysAgo(timeStr),
-                    type: type,
-                    statusLabel: statusLabel,
-                    msg: msg
-                };
-            }).sort((a, b) => {
-                if (b.timestampMs !== a.timestampMs) {
-                    return b.timestampMs - a.timestampMs;
-                }
-                return b.orderIndex - a.orderIndex;
-            });
-        }
-
-        function loadSpreadsheetData(showToast = false) {
-            const hasAppsScriptRun = typeof google !== 'undefined' && google.script && google.script.run;
-
-            if (!hasAppsScriptRun) {
-                generateSitesData();
-                updateSummaryCounters();
-                renderSites();
-                renderGlobalLogs();
-                return;
-            }
-
-            google.script.run
-                .withSuccessHandler(function (payload) {
-                    if (payload && payload.ok && Array.isArray(payload.dataRows) && payload.dataRows.length > 0) {
-                        allSites = mapDatacactiRowsToSites(payload.dataRows, payload.dataHeaders || []);
-                        const sheetLogs = mapLogcactiRowsToLogs(payload.logRows || [], payload.logHeaders || []);
-                        if (sheetLogs.length > 0) {
-                            globalLogs = sheetLogs;
-                        } else {
-                            globalLogs = allSites
-                                .filter(s => s.status !== 'UP')
-                                .flatMap(s => s.logs);
-                        }
-                    } else if (!allSites.length) {
-                        generateSitesData();
-                    }
-
-                    const now = new Date();
-                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                    const syncEl = document.getElementById('lastSyncTime');
-                    if (syncEl) syncEl.textContent = `datacacti • ${timeStr}`;
-
-                    syncSitesWithLogAlerts();
-                    updateSummaryCounters();
-                    renderSites();
-                    renderGlobalLogs();
-
-                    if (showToast) {
-                        const toast = document.getElementById('toastNotification');
-                        const toastText = document.getElementById('toastText');
-                        if (toastText) toastText.textContent = 'Sinkronisasi datacacti & logcacti selesai';
-                        if (toast) {
-                            toast.classList.remove('opacity-0');
-                            setTimeout(() => toast.classList.add('opacity-0'), 2000);
-                        }
-                    }
-                })
-                .withFailureHandler(function (err) {
-                    console.error('Gagal memuat data spreadsheet:', err);
-                    if (!allSites.length) {
-                        generateSitesData();
-                        syncSitesWithLogAlerts();
-                        updateSummaryCounters();
-                        renderSites();
-                        renderGlobalLogs();
-                    }
-                    if (showToast) {
-                        const toast = document.getElementById('toastNotification');
-                        const toastText = document.getElementById('toastText');
-                        if (toastText) toastText.textContent = 'Gagal sinkronisasi: ' + (err && err.message ? err.message : 'Error');
-                        if (toast) {
-                            toast.classList.remove('opacity-0');
-                            setTimeout(() => toast.classList.add('opacity-0'), 2500);
-                        }
-                    }
-                })
-                .getDashboardPayload();
-        }
-
-        function syncSitesWithLogAlerts() {
-            if (!Array.isArray(allSites) || allSites.length === 0) return;
-
-            const normalizeKey = (val) => String(val || '').trim().toUpperCase().replace(/\s+/g, ' ');
-            const activeAlerts = getAlertSitesFromLogHistory();
-            const alertBySiteKey = new Map();
-
-            activeAlerts.forEach(alert => {
-                if (alert.status === 'DOWN' || alert.status === 'WARN') {
-                    alertBySiteKey.set(normalizeKey(alert.siteId), alert);
-                }
-            });
-
-            allSites.forEach(site => {
-                const candidateKeys = [
-                    normalizeKey(site.id),
-                    normalizeKey([site.hostName, site.interfaceName, site.name].filter(Boolean).join(' / ')),
-                    normalizeKey(site.name)
-                ].filter(Boolean);
-
-                let matchedAlert = null;
-                for (const key of candidateKeys) {
-                    if (alertBySiteKey.has(key)) {
-                        matchedAlert = alertBySiteKey.get(key);
-                        break;
-                    }
-                }
-
-                if (!matchedAlert && site.hostName && site.interfaceName) {
-                    const hostIfaceToken = normalizeKey(`${site.hostName} / ${site.interfaceName}`);
-                    for (const [alertKey, alertObj] of alertBySiteKey.entries()) {
-                        if (alertKey.includes(hostIfaceToken) || (site.id && alertKey.endsWith(normalizeKey(site.id)))) {
-                            matchedAlert = alertObj;
-                            break;
-                        }
-                    }
-                }
-
-                if (matchedAlert) {
-                    site.status = matchedAlert.status;
-                    if (matchedAlert.colF !== undefined && matchedAlert.colF !== '') {
-                        site.inboundDisplay = matchedAlert.colF;
-                    }
-                    if (matchedAlert.colG !== undefined && matchedAlert.colG !== '') {
-                        site.outboundDisplay = matchedAlert.colG;
-                    }
-                    if (matchedAlert.status === 'DOWN') {
-                        site.latency = 0;
-                        site.inbound = 0;
-                        site.outbound = 0;
-                        site.snmpStatus = 'SNMP Timeout';
-                    } else if (matchedAlert.status === 'WARN') {
-                        site.snmpStatus = 'Traffic / Thold Alert';
-                    }
-                } else {
-                    site.status = 'UP';
-                    if (site.latency === 0) site.latency = 14;
-                    site.snmpStatus = 'SNMPv2c OK';
-                }
-            });
-        }
-
-        function updateSummaryCounters() {
-            syncSitesWithLogAlerts();
-            const total = Math.max(1, allSites.length);
-            const alertSites = getAlertSitesFromLogHistory();
-            const downCount = alertSites.filter(s => s.status === 'DOWN').length;
-            const warnCount = alertSites.filter(s => s.status === 'WARN').length;
-            const upCount = Math.max(0, allSites.length - downCount - warnCount);
-
-            const countTotalEl = document.getElementById('count-total');
-            const headerHostEl = document.getElementById('headerHostCount');
-            const countUpEl = document.getElementById('count-up');
-            const countWarnEl = document.getElementById('count-warn');
-            const countDownEl = document.getElementById('count-down');
-
-            if (countTotalEl) countTotalEl.textContent = allSites.length;
-            if (headerHostEl) headerHostEl.textContent = allSites.length;
-            if (countUpEl) countUpEl.textContent = upCount;
-            if (countWarnEl) countWarnEl.textContent = warnCount;
-            if (countDownEl) countDownEl.textContent = downCount;
-
-            const sla = (((upCount + warnCount * 0.5) / total) * 100).toFixed(1);
-            const slaEl = document.getElementById('slaPercent');
-            if (slaEl) slaEl.textContent = sla;
-
-            document.getElementById('lbl-up').textContent = upCount;
-            document.getElementById('lbl-warn').textContent = warnCount;
-            document.getElementById('lbl-down').textContent = downCount;
-
-            document.getElementById('bar-up').style.width = `${(upCount / total) * 100}%`;
-            document.getElementById('bar-warn').style.width = `${(warnCount / total) * 100}%`;
-            document.getElementById('bar-down').style.width = `${(downCount / total) * 100}%`;
-
-            renderDashboardAlerts();
-        }
-
-        function getAlertSitesFromLogHistory() {
-            const latestBySite = new Map();
-            const siteHistorySequence = new Map();
-
-            const normalizeSiteKey = (rawId) => String(rawId || '').trim().toUpperCase().replace(/\s+/g, ' ');
-
-            for (let idx = globalLogs.length - 1; idx >= 0; idx--) {
-                const log = globalLogs[idx];
-                const rawSiteId = (log.siteId || '').trim();
-                const key = normalizeSiteKey(rawSiteId);
-                if (!key) continue;
-
-                const isRecoveryLog =
-                    log.type === 'UP' &&
-                    ((log.statusLabel || '').toUpperCase().includes('RECOV') ||
-                        (log.msg || '').toUpperCase().includes('RECOV') ||
-                        (log.msg || '').toUpperCase().includes('NORMAL') ||
-                        (log.msg || '').toUpperCase().includes('PEMULIHAN'));
-
-                const normalizedState = isRecoveryLog
-                    ? 'RECOVERY'
-                    : (log.type === 'DOWN' ? 'DOWN' : (log.type === 'WARN' ? 'WARN' : 'UP'));
-
-                const seq = siteHistorySequence.get(key) || [];
-                seq.push({
-                    state: normalizedState,
-                    rawSiteId: rawSiteId,
-                    log: log
-                });
-                siteHistorySequence.set(key, seq);
-            }
-
-            const now = Date.now();
-
-            siteHistorySequence.forEach((seq, siteKey) => {
-                const latestEntry = seq[seq.length - 1];
-                const latestLog = latestEntry.log;
-                const displaySiteId = latestEntry.rawSiteId || siteKey;
-                const matchedSite = allSites.find(s => normalizeSiteKey(s.id) === siteKey);
-
-                const baseItem = {
-                    siteId: displaySiteId,
-                    siteName: latestLog.siteName || (matchedSite ? matchedSite.name : displaySiteId),
-                    region: latestLog.region || (matchedSite ? matchedSite.region : 'NOC Cacti'),
-                    colF: latestLog.colF || '',
-                    colG: latestLog.colG || '',
-                    time: latestLog.time || 'Baru saja',
-                    msg: latestLog.msg || '',
-                    latency: matchedSite ? matchedSite.latency : 0,
-                    index: matchedSite ? matchedSite.index : 9999
-                };
-
-                if (latestEntry.state === 'DOWN' || latestEntry.state === 'WARN') {
-                    if (recoveringAlertMap.has(siteKey)) {
-                        clearTimeout(recoveringAlertMap.get(siteKey).timerId);
-                        recoveringAlertMap.delete(siteKey);
-                    }
-
-                    const activeItem = {
-                        ...baseItem,
-                        status: latestEntry.state,
-                        isRecovering: false
-                    };
-                    latestBySite.set(siteKey, activeItem);
-                    previousLogAlertStateMap.set(siteKey, activeItem);
-                } else if (latestEntry.state === 'RECOVERY' || latestEntry.state === 'UP') {
-                    const hadPriorAlertInHistory = seq.slice(0, -1).some(e => e.state === 'DOWN' || e.state === 'WARN');
-                    const hadPriorActiveState = previousLogAlertStateMap.has(siteKey);
-
-                    if ((hadPriorAlertInHistory || hadPriorActiveState) && !recoveringAlertMap.has(siteKey) && hadPriorActiveState) {
-                        const timerId = setTimeout(() => {
-                            recoveringAlertMap.delete(siteKey);
-                            previousLogAlertStateMap.delete(siteKey);
-                            updateSummaryCounters();
-                            renderSites();
-                        }, RECOVERY_DISPLAY_DURATION_MS);
-
-                        recoveringAlertMap.set(siteKey, {
-                            item: {
-                                ...baseItem,
-                                status: 'RECOVERY',
-                                isRecovering: true
-                            },
-                            expiresAt: now + RECOVERY_DISPLAY_DURATION_MS,
-                            timerId: timerId
-                        });
-                    }
-
-                    if (recoveringAlertMap.has(siteKey)) {
-                        const recEntry = recoveringAlertMap.get(siteKey);
-                        if (now < recEntry.expiresAt) {
-                            latestBySite.set(siteKey, recEntry.item);
-                        } else {
-                            clearTimeout(recEntry.timerId);
-                            recoveringAlertMap.delete(siteKey);
-                            previousLogAlertStateMap.delete(siteKey);
-                        }
-                    }
-                }
-            });
-
-            return Array.from(latestBySite.values()).sort((a, b) => {
-                const priority = { 'DOWN': 1, 'WARN': 2, 'RECOVERY': 3 };
-                if (priority[a.status] !== priority[b.status]) {
-                    return priority[a.status] - priority[b.status];
-                }
-                return a.index - b.index;
-            });
-        }
-
-        function findMatchingDatacactiSite(identifier) {
-            const normalizeKey = (val) => String(val || '').trim().toUpperCase().replace(/\s+/g, ' ');
-            const target = normalizeKey(identifier);
-            if (!target) return null;
-
-            const exactMatch = allSites.find(s =>
-                normalizeKey(s.id) === target ||
-                normalizeKey(s.name) === target ||
-                normalizeKey(s.hostName) === target ||
-                normalizeKey(`${s.hostName || ''} / ${s.interfaceName || ''}`) === target ||
-                normalizeKey(`${s.hostName || ''} / ${s.interfaceName || ''} / ${s.name || ''}`) === target
-            );
-            if (exactMatch) return exactMatch;
-
-            const splitParts = target.split('/').map(part => part.trim()).filter(Boolean);
-
-            return allSites.find(s => {
-                const idKey = normalizeKey(s.id);
-                const hostKey = normalizeKey(s.hostName);
-                const ifaceKey = normalizeKey(s.interfaceName);
-                const hostIfaceKey = normalizeKey(`${s.hostName || ''} / ${s.interfaceName || ''}`);
-                const nameKey = normalizeKey(s.name);
-                const matchesSplit = splitParts.length > 0 && splitParts.every(part =>
-                    idKey.includes(part) || hostKey.includes(part) || ifaceKey.includes(part) || nameKey.includes(part)
-                );
-                return matchesSplit ||
-                    (idKey && (target.includes(idKey) || idKey.includes(target))) ||
-                    (hostIfaceKey && (target.includes(hostIfaceKey) || hostIfaceKey.includes(target))) ||
-                    (nameKey && (target.includes(nameKey) || nameKey.includes(target)));
-            }) || null;
-        }
-
-        function getDatacactiColumnSummary(site, fallbackAlert = null) {
-            const matched = site || (fallbackAlert
-                ? (findMatchingDatacactiSite(fallbackAlert.siteId) ||
-                    findMatchingDatacactiSite(fallbackAlert.siteName) ||
-                    findMatchingDatacactiSite(fallbackAlert.msg))
-                : null);
-
-            const parsedSlashParts = String((fallbackAlert && fallbackAlert.siteId) || '')
-                .split('/')
-                .map(p => p.trim())
-                .filter(Boolean);
-
-            const fallbackHost = parsedSlashParts[0] || (fallbackAlert && fallbackAlert.siteName) || '-';
-            const fallbackIface = parsedSlashParts[1] || '-';
-            const fallbackName = parsedSlashParts[2] || (fallbackAlert && fallbackAlert.siteName) || (fallbackAlert && fallbackAlert.siteId) || '-';
-            const rawSiteId = (matched && matched.id) || (fallbackAlert && fallbackAlert.siteId) || '-';
-            const rawSiteName = (matched && matched.name) || fallbackName || rawSiteId;
-
-            return {
-                nodeHost: (matched && matched.hostName) || fallbackHost || '-',
-                interfaceName: (matched && matched.interfaceName) || fallbackIface || '-',
-                sistem: (matched && matched.techInfo) || '-',
-                siteId: rawSiteId || '-',
-                namaSite: rawSiteName || '-',
-                keterangan: (matched && matched.keterangan && matched.keterangan !== '-')
-                    ? matched.keterangan
-                    : ((fallbackAlert && fallbackAlert.msg) || '-'),
-                fo: (matched && (matched.fo || matched.towerType)) || '-'
-            };
-        }
-
-        function buildDatacactiDetailRecord(identifier, fallbackAlert = null) {
-            const matchedSite = findMatchingDatacactiSite(identifier) ||
-                (fallbackAlert ? findMatchingDatacactiSite(fallbackAlert.siteId) : null) ||
-                (fallbackAlert ? findMatchingDatacactiSite(fallbackAlert.siteName) : null);
-
-            if (matchedSite) {
-                return {
-                    record: matchedSite,
-                    sourceLabel: 'Tab datacacti'
-                };
-            }
-
-            const rawId = (fallbackAlert && fallbackAlert.siteId) || String(identifier || 'SITE-UNKNOWN');
-            const rawName = (fallbackAlert && fallbackAlert.siteName) || rawId;
-            return {
-                record: {
-                    id: rawId,
-                    name: rawName,
-                    hostId: '-',
-                    hostName: rawName,
-                    interfaceName: '-',
-                    techInfo: '-',
-                    keterangan: (fallbackAlert && fallbackAlert.msg) || 'Belum terdaftar pada baris datacacti',
-                    fo: '-',
-                    region: (fallbackAlert && fallbackAlert.region) || 'NOC Cacti',
-                    status: (fallbackAlert && fallbackAlert.status) || 'WARN',
-                    latency: 0,
-                    inbound: 0,
-                    outbound: 0,
-                    inboundDisplay: fallbackAlert && fallbackAlert.colF ? fallbackAlert.colF : '',
-                    outboundDisplay: fallbackAlert && fallbackAlert.colG ? fallbackAlert.colG : '',
-                    towerType: '-',
-                    logs: [{
-                        time: (fallbackAlert && fallbackAlert.time) || 'Dari logcacti',
-                        type: (fallbackAlert && fallbackAlert.status) || 'WARN',
-                        msg: (fallbackAlert && fallbackAlert.msg) || `Informasi kejadian untuk ${rawId}`
-                    }]
-                },
-                sourceLabel: 'Log History (Fallback)'
-            };
-        }
-
-        function openDashboardAlertDetail(encodedSiteId) {
-            const decodedId = decodeURIComponent(encodedSiteId || '');
-            const allAlertSites = getAlertSitesFromLogHistory();
-            const alertItem = allAlertSites.find(item => item.siteId === decodedId) ||
-                allAlertSites.find(item => encodeURIComponent(item.siteId) === encodedSiteId) ||
-                null;
-            openDetailModal(decodedId, alertItem);
-        }
-
-        function renderDashboardAlerts() {
-            const container = document.getElementById('dashboardAlertList');
-            const totalBadge = document.getElementById('activeAlertTotalBadge');
-            const paginationEl = document.getElementById('dashboardAlertPagination');
-            const pageInfoEl = document.getElementById('dashAlertPageInfo');
-            const prevBtn = document.getElementById('dashAlertPrevBtn');
-            const nextBtn = document.getElementById('dashAlertNextBtn');
-            if (!container) return;
-
-            const allAlertSites = getAlertSitesFromLogHistory();
-
-            const totalAlerts = allAlertSites.length;
-            const totalPages = Math.max(1, Math.ceil(totalAlerts / DASHBOARD_ALERTS_PER_PAGE));
-
-            if (dashboardAlertPage > totalPages) {
-                dashboardAlertPage = totalPages;
-            }
-            if (dashboardAlertPage < 1) {
-                dashboardAlertPage = 1;
-            }
-
-            const startIdx = (dashboardAlertPage - 1) * DASHBOARD_ALERTS_PER_PAGE;
-            const alertSites = allAlertSites.slice(startIdx, startIdx + DASHBOARD_ALERTS_PER_PAGE);
-
-            const downCount = allAlertSites.filter(s => s.status === 'DOWN').length;
-            const warnCount = allAlertSites.filter(s => s.status === 'WARN').length;
-            const recCount = allAlertSites.filter(s => s.status === 'RECOVERY').length;
-
-            if (totalBadge) {
-                if (totalAlerts === 0) {
-                    totalBadge.textContent = '0 Gangguan';
-                    totalBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
-                } else {
-                    const pageSuffix = totalPages > 1 ? ` • Hal ${dashboardAlertPage}/${totalPages}` : '';
-                    const recSuffix = recCount > 0 ? ` • ${recCount} Recov` : '';
-                    totalBadge.textContent = `${downCount} Down • ${warnCount} Warn${recSuffix}${pageSuffix}`;
-                    totalBadge.className = downCount > 0
-                        ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200'
-                        : (warnCount > 0
-                            ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200'
-                            : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200');
-                }
-            }
-
-            if (paginationEl) {
-                if (totalAlerts > DASHBOARD_ALERTS_PER_PAGE) {
-                    paginationEl.classList.remove('hidden');
-                    if (pageInfoEl) {
-                        pageInfoEl.textContent = `Hal ${dashboardAlertPage} / ${totalPages} (${startIdx + 1}-${Math.min(startIdx + DASHBOARD_ALERTS_PER_PAGE, totalAlerts)} dari ${totalAlerts})`;
-                    }
-                    if (prevBtn) prevBtn.disabled = dashboardAlertPage <= 1;
-                    if (nextBtn) nextBtn.disabled = dashboardAlertPage >= totalPages;
-                } else {
-                    paginationEl.classList.add('hidden');
-                }
-            }
-
-            if (alertSites.length === 0) {
-                dashboardAlertPage = 1;
-                container.innerHTML = `
-                    <div class="py-4 px-3 rounded-xl bg-emerald-50/70 border border-emerald-100 text-center">
-                        <p class="text-xs font-bold text-emerald-700">Semua Site Normal (UP)</p>
-                        <p class="text-[10px] text-emerald-600 mt-0.5">Tidak ada site dengan status Down maupun Warn pada Log History.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = alertSites.map((site, idx) => {
-                const isDown = site.status === 'DOWN';
-                const isRecovery = site.status === 'RECOVERY';
-
-                let cardStyle = 'bg-amber-50/70 border-amber-200 hover:bg-amber-50';
-                let badgeStyle = 'bg-amber-500 text-white';
-                let dotStyle = 'bg-amber-500 pulse-dot';
-                let statusInfo = site.msg || `Thold Alert • Latency ${site.latency} ms`;
-
-                if (isDown) {
-                    cardStyle = 'bg-rose-50/70 border-rose-200 hover:bg-rose-50';
-                    badgeStyle = 'bg-rose-600 text-white';
-                    dotStyle = 'bg-rose-500 pulse-dot';
-                    statusInfo = site.msg || 'ICMP / SNMP Timeout (Offline)';
-                } else if (isRecovery) {
-                    cardStyle = 'bg-emerald-50/80 border-emerald-200 hover:bg-emerald-50 transition-all duration-500';
-                    badgeStyle = 'bg-emerald-600 text-white';
-                    dotStyle = 'bg-emerald-500';
-                    statusInfo = `RECOVERY • Menghilang otomatis dalam 5 detik`;
-                }
-
-                return `
-                    <div onclick="openDashboardAlertDetail('${encodeURIComponent(site.siteId)}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardAlertDetail('${encodeURIComponent(site.siteId)}');}" title="Klik untuk melihat detail datacacti (${escapeHtml(site.siteId)})" class="p-2.5 rounded-xl border ${cardStyle} transition cursor-pointer active:scale-[0.99] relative overflow-hidden">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-start gap-2 min-w-0 flex-1">
-                                <span class="text-[10px] font-extrabold text-slate-400 w-4 text-center shrink-0 mt-2">${startIdx + idx + 1}</span>
-                                <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center shrink-0 relative border border-slate-100 shadow-2xs mt-0.5">
-                                    ${getTowerSvg('w-4 h-4')}
-                                    <span class="w-2 h-2 rounded-full ${dotStyle} ring-2 ring-white absolute -top-0.5 -right-0.5"></span>
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="text-xs font-extrabold text-slate-800 break-words leading-tight">${escapeHtml(site.siteId)}</span>
-                                        <span class="text-[10px] text-slate-400 truncate">• ${escapeHtml(site.region)}</span>
-                                    </div>
-                                    <p class="text-[11px] font-semibold text-slate-700 truncate mt-0.5">${escapeHtml(site.siteName)}</p>
-                                    <p class="text-[10px] ${isRecovery ? 'text-emerald-700 font-semibold' : 'text-slate-500'} truncate mt-0.5">${escapeHtml(statusInfo)}</p>
-                                    <div class="mt-1.5 flex items-center justify-between gap-2 text-[9px]">
-                                        <span class="text-slate-400 truncate">${escapeHtml(site.time)}</span>
-                                        <span class="font-bold text-[#EA580C] shrink-0">Lihat Detail &rarr;</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg shrink-0 ${badgeStyle}">
-                                ${escapeHtml(site.status)}
-                            </span>
-                        </div>
-                        ${isRecovery ? '<div class="absolute bottom-0 left-0 h-1 bg-emerald-500 recovery-progress-bar"></div>' : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function changeDashboardAlertPage(delta) {
-            dashboardAlertPage += delta;
-            if (dashboardAlertPage < 1) dashboardAlertPage = 1;
-            renderDashboardAlerts();
-        }
-
-        function getFilteredSites() {
-            return allSites.filter(site => {
-                const matchesStatus = currentFilter === 'ALL' || site.status === currentFilter;
-                const q = searchQuery.toLowerCase().trim();
-                const matchesQuery = !q || 
-                    site.id.toLowerCase().includes(q) || 
-                    site.name.toLowerCase().includes(q) || 
-                    site.region.toLowerCase().includes(q) ||
-                    site.ip.includes(q);
-                return matchesStatus && matchesQuery;
-            });
-        }
-
-        function renderSites() {
-            const container = document.getElementById('siteListContainer');
-            const emptyState = document.getElementById('emptyState');
-            const paginationEl = document.getElementById('sitePagination');
-            const pageInfoEl = document.getElementById('sitePageInfo');
-            const prevBtn = document.getElementById('sitePrevBtn');
-            const nextBtn = document.getElementById('siteNextBtn');
-            const loadMoreContainer = document.getElementById('loadMoreContainer');
-            const showingCountText = document.getElementById('showingCountText');
-            const listHeaderTitle = document.getElementById('listHeaderTitle');
-
-            if (!container) return;
-
-            const filtered = getFilteredSites();
-            const totalSites = filtered.length;
-            const totalPages = Math.max(1, Math.ceil(totalSites / SITES_PER_PAGE));
-
-            if (siteCurrentPage > totalPages) {
-                siteCurrentPage = totalPages;
-            }
-            if (siteCurrentPage < 1) {
-                siteCurrentPage = 1;
-            }
-
-            if (showingCountText) {
-                showingCountText.textContent = totalSites > SITES_PER_PAGE
-                    ? `Ditemukan ${totalSites} site • Hal ${siteCurrentPage}/${totalPages}`
-                    : `Ditemukan ${totalSites} site`;
-            }
-            
-            const filterLabels = {
-                'ALL': `Semua Cacti Host (${allSites.length})`,
-                'UP': 'Status UP - Normal',
-                'WARN': 'Status WARN - Thold Alert',
-                'DOWN': 'Status DOWN - Offline'
-            };
-            if (listHeaderTitle) listHeaderTitle.textContent = filterLabels[currentFilter];
-
-            if (totalSites === 0) {
-                siteCurrentPage = 1;
-                container.innerHTML = '';
-                if (emptyState) emptyState.classList.remove('hidden');
-                if (paginationEl) paginationEl.classList.add('hidden');
-                if (loadMoreContainer) loadMoreContainer.classList.add('hidden');
-                return;
-            }
-
-            if (emptyState) emptyState.classList.add('hidden');
-
-            const startIdx = (siteCurrentPage - 1) * SITES_PER_PAGE;
-            const sitesToRender = filtered.slice(startIdx, startIdx + SITES_PER_PAGE);
-
-            if (paginationEl) {
-                if (totalSites > SITES_PER_PAGE) {
-                    paginationEl.classList.remove('hidden');
-                    if (pageInfoEl) {
-                        pageInfoEl.textContent = `Hal ${siteCurrentPage} / ${totalPages} (${startIdx + 1}-${Math.min(startIdx + SITES_PER_PAGE, totalSites)} dari ${totalSites})`;
-                    }
-                    if (prevBtn) prevBtn.disabled = siteCurrentPage <= 1;
-                    if (nextBtn) nextBtn.disabled = siteCurrentPage >= totalPages;
-                } else {
-                    paginationEl.classList.add('hidden');
-                }
-            }
-
-            container.innerHTML = sitesToRender.map(site => {
-                let badgeClass = 'bg-emerald-50 text-emerald-600 border-emerald-200';
-                let dotClass = 'bg-emerald-500';
-                let cardBorder = 'border-slate-100 hover:border-orange-200';
-
-                if (site.status === 'WARN') {
-                    badgeClass = 'bg-amber-50 text-amber-600 border-amber-200';
-                    dotClass = 'bg-amber-500 pulse-dot';
-                    cardBorder = 'border-amber-200/80';
-                } else if (site.status === 'DOWN') {
-                    badgeClass = 'bg-rose-50 text-rose-600 border-rose-200';
-                    dotClass = 'bg-rose-500 pulse-dot';
-                    cardBorder = 'border-rose-200/80 bg-rose-50/20';
-                }
-
-                return `
-                <div onclick="openDetailModal('${encodeURIComponent(site.id)}')" class="bg-white p-3.5 rounded-2xl border ${cardBorder} shadow-xs hover:shadow-md transition cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-[#FFF3EB] text-[#EA580C] flex items-center justify-center shrink-0 relative border border-orange-200/70">
-                            ${getTowerSvg('w-6 h-6')}
-                            <span class="w-2.5 h-2.5 rounded-full ${dotClass} ring-2 ring-white absolute -top-0.5 -right-0.5"></span>
-                        </div>
-
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-extrabold text-[#EA580C]">${escapeHtml(site.id)}</span>
-                                <span class="text-slate-300">•</span>
-                                <span class="text-[11px] font-medium text-slate-400 truncate">${escapeHtml(site.region)}</span>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-800 truncate mt-0.5">${escapeHtml(site.name)}</h3>
-                            <div class="flex items-center gap-3 mt-1 text-[11px] text-slate-500">
-                                <span class="flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-[#EA580C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                    ${site.status === 'DOWN' ? 'Timeout' : escapeHtml(site.latency) + ' ms'}
-                                </span>
-                                <span class="font-mono text-[10px] text-slate-400">${escapeHtml(site.ip)}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col items-end shrink-0 gap-1.5">
-                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeClass}">
-                            ${escapeHtml(site.status)}
-                        </span>
-                        <span class="text-[10px] text-slate-400 flex items-center gap-0.5 font-medium">
-                            RRD Graph
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                        </span>
-                    </div>
-                </div>
-                `;
-            }).join('');
-
-            if (loadMoreContainer) {
-                loadMoreContainer.classList.add('hidden');
-            }
-        }
-
-        function changeSitePage(delta) {
-            siteCurrentPage += delta;
-            if (siteCurrentPage < 1) siteCurrentPage = 1;
-            renderSites();
-        }
-
-        function setLogDaysFilter(days) {
-            currentLogDays = days;
-            logCurrentPage = 1;
-            document.querySelectorAll('.log-filter-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-[#EA580C]', 'shadow-xs', 'font-bold');
-                btn.classList.add('text-zinc-600', 'font-semibold');
-            });
-
-            const activeBtn = document.getElementById(`log-filter-${days}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-zinc-600', 'font-semibold');
-                activeBtn.classList.add('bg-white', 'text-[#EA580C]', 'shadow-xs', 'font-bold');
-            }
-
-            renderGlobalLogs();
-        }
-
-        function renderGlobalLogs() {
-            const container = document.getElementById('globalLogContainer');
-            const badge = document.getElementById('logCountBadge');
-            const paginationEl = document.getElementById('logPagination');
-            const pageInfoEl = document.getElementById('logPageInfo');
-            const prevBtn = document.getElementById('logPrevBtn');
-            const nextBtn = document.getElementById('logNextBtn');
-            if (!container) return;
-
-            const filteredLogs = globalLogs.filter(log => {
-                if (currentLogDays === 1) return log.daysAgo <= 1;
-                if (currentLogDays === 7) return log.daysAgo <= 7;
-                return log.daysAgo <= 30;
-            });
-
-            const totalLogs = filteredLogs.length;
-            const totalPages = Math.max(1, Math.ceil(totalLogs / LOGS_PER_PAGE));
-
-            if (logCurrentPage > totalPages) {
-                logCurrentPage = totalPages;
-            }
-            if (logCurrentPage < 1) {
-                logCurrentPage = 1;
-            }
-
-            if (badge) {
-                badge.textContent = totalLogs > LOGS_PER_PAGE
-                    ? `${totalLogs} Events (${currentLogDays}H) • Hal ${logCurrentPage}/${totalPages}`
-                    : `${totalLogs} Events (${currentLogDays}H)`;
-            }
-
-            if (totalLogs === 0) {
-                logCurrentPage = 1;
-                if (paginationEl) paginationEl.classList.add('hidden');
-                container.innerHTML = `
-                    <div class="bg-white p-6 rounded-2xl border border-slate-100 text-center">
-                        <p class="text-xs font-semibold text-slate-500">Tidak ada log event pada rentang ${currentLogDays} hari terakhir.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const startIdx = (logCurrentPage - 1) * LOGS_PER_PAGE;
-            const logsToRender = filteredLogs.slice(startIdx, startIdx + LOGS_PER_PAGE);
-
-            if (paginationEl) {
-                if (totalLogs > LOGS_PER_PAGE) {
-                    paginationEl.classList.remove('hidden');
-                    if (pageInfoEl) {
-                        pageInfoEl.textContent = `Hal ${logCurrentPage} / ${totalPages} (${startIdx + 1}-${Math.min(startIdx + LOGS_PER_PAGE, totalLogs)} dari ${totalLogs})`;
-                    }
-                    if (prevBtn) prevBtn.disabled = logCurrentPage <= 1;
-                    if (nextBtn) nextBtn.disabled = logCurrentPage >= totalPages;
-                } else {
-                    paginationEl.classList.add('hidden');
-                }
-            }
-
-            container.innerHTML = logsToRender.map(log => {
-                let badgeStyle = 'bg-emerald-50 text-emerald-600 border-emerald-200';
-                let iconBg = 'bg-emerald-100 text-emerald-600';
-                if (log.type === 'DOWN') {
-                    badgeStyle = 'bg-rose-50 text-rose-600 border-rose-200';
-                    iconBg = 'bg-rose-100 text-rose-600';
-                } else if (log.type === 'WARN') {
-                    badgeStyle = 'bg-amber-50 text-amber-600 border-amber-200';
-                    iconBg = 'bg-amber-100 text-amber-600';
-                }
-
-                const displayBadge = log.statusLabel || log.type;
-
-                return `
-                <div onclick="openDetailModal('${encodeURIComponent(log.siteId)}')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs hover:border-orange-200 transition cursor-pointer flex items-start gap-3 overflow-hidden">
-                    <div class="w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center shrink-0 mt-0.5">
-                        ${getTowerSvg('w-5 h-5')}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-800 break-words leading-snug">${escapeHtml(log.siteId)} • ${escapeHtml(log.siteName)}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${badgeStyle}">${escapeHtml(displayBadge)}</span>
-                        </div>
-                        <p class="text-xs text-slate-600 mt-1 leading-relaxed break-words">${escapeHtml(log.msg)}</p>
-                        <span class="text-[10px] text-slate-400 mt-1.5 block truncate">${escapeHtml(log.time)} • ${escapeHtml(log.region)}</span>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        function changeLogPage(delta) {
-            logCurrentPage += delta;
-            if (logCurrentPage < 1) logCurrentPage = 1;
-            renderGlobalLogs();
-        }
-
-        function filterByStatus(status) {
-            currentFilter = status;
-            siteCurrentPage = 1;
-            visibleCount = SITES_PER_PAGE;
-
-            switchTab('sites');
-
-            document.querySelectorAll('.status-card').forEach(card => {
-                card.classList.remove('border-[#EA580C]', 'border-emerald-500', 'border-amber-500', 'border-rose-500');
-                card.classList.add('border-transparent');
-            });
-
-            const borderColors = {
-                'ALL': 'border-[#EA580C]',
-                'UP': 'border-emerald-500',
-                'WARN': 'border-amber-500',
-                'DOWN': 'border-rose-500'
-            };
-            const activeCard = document.getElementById(`card-${status}`);
-            if (activeCard) {
-                activeCard.classList.remove('border-transparent');
-                activeCard.classList.add(borderColors[status]);
-            }
-
-            renderSites();
-        }
-
-        function handleSearchInput() {
-            const input = document.getElementById('searchInput');
-            const clearBtn = document.getElementById('clearSearchBtn');
-            const val = input ? input.value : '';
-
-            if (clearBtn) {
-                if (val.length > 0) clearBtn.classList.remove('hidden');
-                else clearBtn.classList.add('hidden');
-            }
-
-            if (val.trim().length === 0 && searchQuery !== '') {
-                searchQuery = '';
-                siteCurrentPage = 1;
-                visibleCount = SITES_PER_PAGE;
-                renderSites();
-            }
-        }
-
-        function executeSearch() {
-            const input = document.getElementById('searchInput');
-            searchQuery = input ? input.value : '';
-            if (input) input.blur();
-
-            switchTab('sites');
-            siteCurrentPage = 1;
-            visibleCount = SITES_PER_PAGE;
-            renderSites();
-        }
-
-        function clearSearch() {
-            document.getElementById('searchInput').value = '';
-            handleSearchInput();
-        }
-
-        function resetFilters() {
-            clearSearch();
-            filterByStatus('ALL');
-        }
-
-        function loadMoreSites() {
-            changeSitePage(1);
-        }
-
-        function switchTab(tab) {
-            const tabs = ['dashboard', 'sites', 'logs'];
-            const activeIndex = Math.max(0, tabs.indexOf(tab));
-            const slider = document.getElementById('bottomSlideIndicator');
-            if (slider) {
-                slider.style.transform = `translateX(${activeIndex * 100}%)`;
-            }
-
-            tabs.forEach(t => {
-                const view = document.getElementById(`view-${t}`);
-                const btn = document.getElementById(`tab-${t}`);
-                const icon = document.getElementById(`tab-${t}-icon`);
-
-                if (!view || !btn || !icon) return;
-
-                if (t === tab) {
-                    view.classList.remove('hidden');
-                    view.classList.remove('tab-panel-enter');
-                    void view.offsetWidth;
-                    view.classList.add('tab-panel-enter');
-                    btn.classList.remove('text-zinc-500', 'text-zinc-400', 'font-medium');
-                    btn.classList.add('text-[#EA580C]', 'font-semibold');
-                    icon.classList.add('scale-105');
-                } else {
-                    view.classList.add('hidden');
-                    view.classList.remove('tab-panel-enter');
-                    btn.classList.remove('text-[#EA580C]', 'font-semibold');
-                    btn.classList.add('text-zinc-500', 'font-medium');
-                    icon.classList.remove('scale-105');
-                }
-            });
-
-            if (tab === 'logs') renderGlobalLogs();
-            if (tab === 'dashboard') {
-                renderDashboardAlerts();
-            }
-            if (tab === 'sites') renderSites();
-        }
-
-        function initSwipeTabNavigation() {
-            const target = document.getElementById('mainContentArea');
-            if (!target) return;
-
-            let startX = 0;
-            let startY = 0;
-            const tabs = ['dashboard', 'sites', 'logs'];
-
-            target.addEventListener('touchstart', function (e) {
-                if (!e.touches || e.touches.length !== 1) return;
-                startX = e.touches[0].clientX;
-                startY = e.touches[0].clientY;
-            }, { passive: true });
-
-            target.addEventListener('touchend', function (e) {
-                if (!e.changedTouches || e.changedTouches.length !== 1) return;
-                const deltaX = e.changedTouches[0].clientX - startX;
-                const deltaY = e.changedTouches[0].clientY - startY;
-
-                if (Math.abs(deltaX) > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                    const activeBtn = tabs.find(t => {
-                        const view = document.getElementById(`view-${t}`);
-                        return view && !view.classList.contains('hidden');
-                    }) || 'dashboard';
-                    const currentIdx = tabs.indexOf(activeBtn);
-                    const nextIdx = deltaX < 0 ? currentIdx + 1 : currentIdx - 1;
-                    if (nextIdx >= 0 && nextIdx < tabs.length) {
-                        switchTab(tabs[nextIdx]);
-                    }
-                }
-            }, { passive: true });
-        }
-
-        function openDetailModal(siteId, fallbackAlert = null) {
-            const decodedSiteId = decodeURIComponent(siteId || '');
-            const { record: site, sourceLabel } = buildDatacactiDetailRecord(decodedSiteId, fallbackAlert);
-            if (!site) return;
-
-            const setTextIfExists = (id, value) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = value !== undefined && value !== null && String(value).trim() !== '' ? String(value) : '-';
-            };
-
-            const towerIconEl = document.getElementById('modalTowerIcon');
-            if (towerIconEl) {
-                towerIconEl.innerHTML = getTowerSvg('w-7 h-7');
-            }
-
-            setTextIfExists('modalSiteId', site.id);
-            setTextIfExists('modalSiteName', site.name);
-            setTextIfExists('modalRegion', `${site.region} • Host ID #${site.hostId} • Sumber: ${sourceLabel}`);
-
-            setTextIfExists('modalNodeHost', site.hostName || site.name || '-');
-            setTextIfExists('modalInterface', site.interfaceName || '-');
-            setTextIfExists('modalSistem', site.techInfo || '-');
-            setTextIfExists('modalDetailSiteId', site.id || '-');
-            setTextIfExists('modalDetailNamaSite', site.name || '-');
-            setTextIfExists('modalKeterangan', site.keterangan || '-');
-            setTextIfExists('modalFo', site.fo || site.towerType || '-');
-
-            const inPath = document.getElementById('rrdInboundPath');
-            const outPath = document.getElementById('rrdOutboundPath');
-            if (inPath) {
-                inPath.setAttribute('d', 'M0,80 L0,34 L45,28 L90,38 L135,22 L180,29 L225,18 L270,25 L300,20 L300,80 Z');
-            }
-            if (outPath) {
-                outPath.setAttribute('d', 'M0,56 L45,50 L90,58 L135,44 L180,49 L225,40 L270,45 L300,42');
-            }
-
-            const badge = document.getElementById('modalStatusBadge');
-            if (badge) {
-                badge.textContent = site.status;
-                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ';
-                if (site.status === 'UP') badge.className += 'bg-emerald-100 text-emerald-700';
-                else if (site.status === 'WARN') badge.className += 'bg-amber-100 text-amber-700';
-                else badge.className += 'bg-rose-100 text-rose-700';
-            }
-
-            const logsContainer = document.getElementById('modalSiteLogs');
-            if (logsContainer) {
-                const formatTrafficVal = (displayVal, numericVal) => {
-                    if (displayVal !== undefined && displayVal !== null && String(displayVal).trim() !== '') {
-                        const rawStr = String(displayVal).trim();
-                        return /mbps|kbps|bps|gbps/i.test(rawStr) ? rawStr : `${rawStr} Mbps`;
-                    }
-                    const num = typeof numericVal === 'number' && !isNaN(numericVal) ? numericVal : 0;
-                    return `${num} Mbps`;
-                };
-
-                const normalizeKey = (val) => String(val || '').trim().toUpperCase().replace(/\s+/g, ' ');
-                const latestSiteLog = globalLogs.find(l => {
-                    const logKey = normalizeKey(l.siteId);
-                    return logKey === normalizeKey(site.id) ||
-                        (site.hostName && site.interfaceName && logKey.includes(normalizeKey(`${site.hostName} / ${site.interfaceName}`)));
-                });
-
-                const inboundCurrentText = formatTrafficVal(
-                    (latestSiteLog && latestSiteLog.colF) || site.inboundDisplay,
-                    site.inbound
-                );
-                const outboundCurrentText = formatTrafficVal(
-                    (latestSiteLog && latestSiteLog.colG) || site.outboundDisplay,
-                    site.outbound
-                );
-
-                const siteLogsList = Array.isArray(site.logs) && site.logs.length > 0
-                    ? site.logs
-                    : [{
-                        time: 'Dari sheet datacacti',
-                        type: site.status || 'UP',
-                        msg: `Host ${site.hostName || site.id} berstatus ${site.status || 'UP'}`
-                    }];
-
-                logsContainer.innerHTML = siteLogsList.map(l => {
-                    let dot = 'bg-emerald-500';
-                    if (l.type === 'DOWN') dot = 'bg-rose-500';
-                    else if (l.type === 'WARN') dot = 'bg-amber-500';
-
-                    return `
-                    <div class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                        <span class="w-2 h-2 rounded-full ${dot} mt-1.5 shrink-0"></span>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-medium text-slate-700">${escapeHtml(l.msg)}</p>
-                            <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-50 text-[#EA580C] border border-orange-200/70">
-                                    Inbound Current: ${escapeHtml(inboundCurrentText)}
-                                </span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-200/80">
-                                    Outbound Current: ${escapeHtml(outboundCurrentText)}
-                                </span>
-                            </div>
-                            <span class="text-[10px] text-slate-400 mt-1 block">${escapeHtml(l.time)}</span>
-                        </div>
-                    </div>
-                    `;
-                }).join('');
-            }
-
-            const modalEl = document.getElementById('siteDetailModal');
-            if (modalEl) {
-                modalEl.classList.remove('hidden');
-            }
-        }
-
-        function closeDetailModal() {
-            document.getElementById('siteDetailModal').classList.add('hidden');
-        }
-
-        function openPreviewSampleModal() {
-            const modal = document.getElementById('sampleImageModal');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function closePreviewSampleModal() {
-            const modal = document.getElementById('sampleImageModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function refreshData() {
-            const icon = document.getElementById('refreshIcon');
-            if (icon) icon.classList.add('rotate-180');
-
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                loadSpreadsheetData(true);
-                setTimeout(() => {
-                    if (icon) icon.classList.remove('rotate-180');
-                }, 600);
-                return;
-            }
-            
-            allSites.forEach(s => {
-                if (s.status === 'UP') {
-                    s.latency = Math.floor(Math.random() * 20) + 9;
-                    s.inbound = Math.floor(Math.random() * 520) + 190;
-                    s.outbound = Math.floor(s.inbound * 0.45);
-                }
-            });
-
-            const activeAlertFromLog = getAlertSitesFromLogHistory().find(item => !item.isRecovering);
-            if (activeAlertFromLog) {
-                const now = new Date();
-                const jamStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                globalLogs.unshift({
-                    siteId: activeAlertFromLog.siteId,
-                    siteName: activeAlertFromLog.siteName,
-                    region: activeAlertFromLog.region,
-                    time: `Hari ini, ${jamStr}`,
-                    daysAgo: 0,
-                    type: 'UP',
-                    statusLabel: 'RECOVERY',
-                    msg: `Recovery: ${activeAlertFromLog.siteId} kembali normal setelah ${activeAlertFromLog.status}`
-                });
-
-                const targetSite = allSites.find(s => s.id === activeAlertFromLog.siteId);
-                if (targetSite) {
-                    targetSite.status = 'UP';
-                    targetSite.latency = 14;
-                    targetSite.snmpStatus = 'SNMPv2c OK';
-                }
-            }
-
-            const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            const syncEl = document.getElementById('lastSyncTime');
-            if (syncEl) syncEl.textContent = `Sync: ${timeStr}`;
-
-            updateSummaryCounters();
-            renderSites();
-            renderGlobalLogs();
-
-            const toast = document.getElementById('toastNotification');
-            toast.classList.remove('opacity-0');
-            setTimeout(() => {
-                toast.classList.add('opacity-0');
-                if (icon) icon.classList.remove('rotate-180');
-            }, 2000);
-        }
-
-        window.onload = function () {
-            generateSitesData();
-            syncSitesWithLogAlerts();
-            updateSummaryCounters();
-            renderSites();
-            renderGlobalLogs();
-            initSwipeTabNavigation();
-            loadSpreadsheetData(false);
-
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                setInterval(() => {
-                    loadSpreadsheetData(false);
-                }, 15000);
-            }
-        };
-    </script>
+    <div class="acts">
+      <button class="iconbtn" id="cfgBtn" aria-label="Pengaturan API Exec">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="iconbtn" id="themeBtn" aria-label="Ganti tema">
+        <svg id="themeIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="iconbtn" id="syncBtn" aria-label="Sinkronisasi">
+        <svg id="syncIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="scroller">
+    <div id="ptr">Tarik untuk sinkronisasi</div>
+
+    <!-- TAB 1: BERANDA -->
+    <section id="v-home" class="view">
+      <div class="hero">
+        <div class="ring">
+          <svg viewBox="0 0 110 110"><circle class="track" cx="55" cy="55" r="48"/><circle class="prog" id="ringProg" cx="55" cy="55" r="48"/></svg>
+          <div class="val"><strong id="upPct">100%</strong><span>site UP</span></div>
+        </div>
+        <div class="hero-info">
+          <h2 id="heroTitle">Semua jaringan normal</h2>
+          <p id="heroSub">132 site dipantau</p>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <button class="mcard up" data-jump="UP"><div class="top"><span class="dot"></span>Up</div><div class="num" id="nUP">0</div></button>
+        <button class="mcard warn" data-jump="WARN"><div class="top"><span class="dot" style="background:var(--warn)"></span>Warn</div><div class="num" id="nWARN">0</div></button>
+        <button class="mcard down" data-jump="DOWN"><div class="top"><span class="dot" style="background:var(--down)"></span>Down</div><div class="num" id="nDOWN">0</div></button>
+      </div>
+
+      <div class="sec-head"><h3>Gangguan aktif</h3><span id="alertStat">0 gangguan</span></div>
+      <div id="alerts" class="stack"></div>
+
+      <div class="sec-head hidden"><h3>Kejadian Down &amp; Warn</h3><span>7 hari terakhir</span></div>
+      <div class="chart-box hidden">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--mut)">
+          <span>Aktivitas log harian</span>
+          <span><b style="color:var(--down)">●</b> Down &nbsp; <b style="color:var(--warn)">●</b> Warn</span>
+        </div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SITE -->
+    <section id="v-sites" class="view hidden">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="qInput" type="search" placeholder="Cari site, host, ID, interface...">
+        <button id="qClear" class="hidden" style="font-size:12px;font-weight:800;color:var(--mut)">✕</button>
+      </div>
+      <div class="seg" id="siteSeg">
+        <button data-f="ALL" class="active">Semua</button>
+        <button data-f="UP">Up</button>
+        <button data-f="WARN">Warn</button>
+        <button data-f="DOWN">Down</button>
+      </div>
+      <div id="siteList" class="stack"></div>
+      <div class="pager hidden" id="sitePager">
+        <button id="sPrev">← Prev</button><span id="sPage">1 / 1</span><button id="sNext">Next →</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="v-logs" class="view hidden">
+      <div class="seg three" id="logSeg">
+        <button data-d="1" class="active">1 Hari</button>
+        <button data-d="7">7 Hari</button>
+        <button data-d="30">30 Hari</button>
+      </div>
+      <div id="logList" class="stack"></div>
+      <div class="pager hidden" id="logPager">
+        <button id="lPrev">← Prev</button><span id="lPage">1 / 1</span><button id="lNext">Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-tab="home" class="active">
+      <span class="badge hidden" id="navBadge">0</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button data-tab="sites">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Site</span>
+    </button>
+    <button data-tab="logs">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>History</span>
+    </button>
+  </nav>
+
+  <!-- Bottom Sheet Detail / Pengaturan -->
+  <div class="backdrop" id="sheet">
+    <div class="sheet" id="sheetBody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const PAGE_SIZE = 10, RECOVERY_MS = 5000, SYNC_MS = 5000, TABS = ['home','sites','logs'];
+const EXEC_KEY = 'mbts_exec_url';
+
+// Anda bisa mengisi default URL /exec di sini jika ingin langsung aktif tanpa input manual:
+const DEFAULT_EXEC_URL = '';
+
+const state = {
+  tab:'home', sites:[], logs:[], alerts:[],
+  filter:'ALL', q:'', sPage:1, lDays:1, lPage:1,
+  recovering:new Map(), activeKeys:new Set(), hadAlert:new Set(),
+  demo:false, syncing:false, syncTimer:null,
+  execUrl: localStorage.getItem(EXEC_KEY) || DEFAULT_EXEC_URL
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm = s => String(s ?? '').trim().toUpperCase().replace(/\s+/g,' ');
+const towerSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 6a5 5 0 0 1 7 0M6 3.5a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="8.5" r="1.4" fill="currentColor"/><path d="M12 10L7.5 21M12 10l4.5 11M9 17.5h6M10.2 14h3.6"/></svg>`;
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* Tema */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('mbts_theme', theme);
+  $('themeIco').innerHTML = theme === 'dark'
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+applyTheme(localStorage.getItem('mbts_theme') || 'dark');
+$('themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+/* Modal Pengaturan Link /exec untuk Localhost & Mobile */
+function openSettings(){
+  $('sheetBody').innerHTML = `
+    <div class="grab"></div>
+    <div class="title" style="font-size:16px">Koneksi Google Apps Script</div>
+    <div class="sub" style="-webkit-line-clamp:unset;margin-top:4px">
+      Masukkan URL Web App berakhiran <b>/exec</b> agar aplikasi di localhost atau mobile otomatis menarik data live dari spreadsheet.
+    </div>
+    <div class="field">
+      <label for="execInput">URL Web App (/exec)</label>
+      <input id="execInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.execUrl)}">
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" id="clearExec">Hapus (Demo)</button>
+      <button class="btn primary" id="saveExec">Simpan &amp; Sinkron</button>
+    </div>
+  `;
+  $('sheet').classList.add('open');
+  $('saveExec').onclick = () => {
+    const val = $('execInput').value.trim();
+    if(val && !/^https:\/\/script\.google\.com\/.+\/exec/i.test(val)){
+      toast('URL harus diawali script.google.com dan berakhiran /exec');
+      return;
+    }
+    state.execUrl = val;
+    if(val) localStorage.setItem(EXEC_KEY, val);
+    else localStorage.removeItem(EXEC_KEY);
+    $('sheet').classList.remove('open');
+    load(true, true);
+  };
+  $('clearExec').onclick = () => {
+    state.execUrl = '';
+    localStorage.removeItem(EXEC_KEY);
+    state.sites = [];
+    $('sheet').classList.remove('open');
+    load(true, true);
+  };
+}
+$('cfgBtn').onclick = openSettings;
+
+/* Parser Waktu */
+function parseTime(raw){
+  const s = String(raw || '').trim();
+  if(!s) return null;
+  let iso = s;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/);
+  if(m) iso = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}${m[4]}`;
+  const ts = Date.parse(iso.replace(' ','T'));
+  return isNaN(ts) ? null : ts;
+}
+function relTime(ts, fallback){
+  if(!ts) return fallback || '-';
+  const diff = Math.max(0, Math.floor((Date.now() - ts)/1000));
+  if(diff < 60) return 'Baru saja';
+  if(diff < 3600) return `${Math.floor(diff/60)} menit lalu`;
+  if(diff < 86400) return `${Math.floor(diff/3600)} jam lalu`;
+  return `${Math.floor(diff/86400)} hari lalu`;
+}
+function fmtHMS(ts){
+  if(!ts || isNaN(ts)) return '';
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+function fmtDateTime(ts){
+  if(!ts || isNaN(ts)) return '';
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth() + 1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy} ${fmtHMS(ts)}`;
+}
+function formatAlertTime(ts, fallback, status){
+  if(status === 'DOWN'){
+    const downTime = fmtDateTime(ts) || fallback || '-';
+    return `Down: ${downTime} (${relTime(ts, fallback)})`;
+  }
+  const rel = relTime(ts, fallback);
+  const hms = fmtHMS(ts);
+  return hms ? `${rel} • ${hms}` : rel;
+}
+function fmtDuration(ms){
+  if(typeof ms !== 'number' || isNaN(ms) || ms < 0) return '';
+  const totalSec = Math.floor(ms / 1000);
+  if(totalSec < 60) return `${totalSec} detik`;
+  const mins = Math.floor(totalSec / 60), secs = totalSec % 60;
+  if(mins < 60) return secs ? `${mins} menit ${secs} detik` : `${mins} menit`;
+  const hrs = Math.floor(mins / 60), remMins = mins % 60;
+  return remMins ? `${hrs} jam ${remMins} menit` : `${hrs} jam`;
+}
+function getRecoveryMeta(log){
+  const hms = fmtHMS(log.ts);
+  let duration = '';
+  if(log.status === 'RECOVERY' && log.ts){
+    const key = norm(log.siteId);
+    const prev = state.logs.find(other => other !== log && norm(other.siteId) === key && other.ts && other.ts <= log.ts && (other.status === 'DOWN' || other.status === 'WARN'));
+    if(prev) duration = fmtDuration(log.ts - prev.ts);
+  }
+  return { hms, duration };
+}
+
+function renderClock(){
+  const lbl = $('syncLabel');
+  if(!lbl || !lbl.dataset.ready) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  const mode = state.demo ? 'Mode demo' : (state.execUrl ? 'Live API' : 'Live');
+  lbl.textContent = `${mode} • ${hh}:${mm}:${ss}`;
+}
+
+/* Mapping datacacti & logcacti */
+function mapSites(rows, headers=[]){
+  const hMap = {}; headers.forEach((h,i) => hMap[String(h||'').trim().toLowerCase()] = i);
+  const col = (r, idx, aliases) => {
+    for(const a of aliases){ const i = hMap[a]; if(i !== undefined && String(r[i]||'').trim()) return String(r[i]).trim(); }
+    return r[idx] !== undefined ? String(r[idx]).trim() : '';
+  };
+  return rows.map((r, idx) => {
+    const no = parseInt(col(r,0,['no','index']),10) || idx+1;
+    const pad = String(no).padStart(3,'0');
+    const id = col(r,5,['site id','site_id','sitecode']) || `SITE-${pad}`;
+    const name = col(r,6,['nama site','site_name','site name']) || `Tower ${id}`;
+    const host = col(r,2,['node / host','node_host','hostname','host']) || `cacti-host-${pad}`;
+    const iface = col(r,3,['interface','iface','port']) || 'Gi0/0/1';
+    const sys = col(r,4,['sistem','system','teknologi','tech']) || 'LTE, 5G';
+    const ket = col(r,7,['keterangan','ket','notes']) || '-';
+    const fo = col(r,8,['fo','fiber','tower_type']) || 'Cacti-SST-42m';
+    const region = col(r,17,['region','area','witel']) || 'Jabodetabek';
+    return { no, hostId: col(r,1,['host_id','hostid','id']) || (100+no), id, name, host, iface, sys, ket, fo, region, status:'UP', inVal:'-', outVal:'-' };
+  });
+}
+
+function mapLogs(rows){
+  const isZero = v => {
+    const c = String(v||'').trim().replace(',','.').replace(/[^0-9.-]/g,'');
+    return c !== '' && !isNaN(parseFloat(c)) && parseFloat(c) === 0;
+  };
+  return rows.map((r, idx) => {
+    const c = r.map(x => String(x ?? '').trim());
+    const rawTime = c[1] || c[0] || `Baris #${idx+1}`;
+    const ts = parseTime(rawTime);
+    const inVal = c[5] || '', outVal = c[6] || '';
+    const joined = c.join(' ').toUpperCase();
+    let status = 'UP';
+    if(/RECOVERY|RECOVERED|NORMAL|RESTORED|PEMULIHAN/.test(joined)) status = 'RECOVERY';
+    else if(isZero(inVal) && isZero(outVal)) status = 'DOWN';
+    else if(/DROP|INBOUND CURRENT TURUN|WARN|DOWN|TERPUTUS/.test(joined)) status = 'WARN';
+    const siteId = c[4] || c[1] || `GRAPH-${idx+1}`;
+    const siteName = inVal || c[2] || c[7] || siteId;
+    const msg = c[7] || c.slice(1).filter(Boolean).join(' • ') || 'Event tercatat pada logcacti';
+    return { idx, ts, rawTime, siteId, siteName, inVal, outVal, region: outVal || c[9] || 'NOC Cacti', status, msg };
+  }).sort((a,b) => (b.ts ?? b.idx) - (a.ts ?? a.idx) || b.idx - a.idx);
+}
+
+function seedDemo(){
+  state.demo = true;
+  const regs = ['Jakarta Pusat','Jakarta Selatan','Bekasi','Depok','Tangerang','Bogor','Bandung','Karawang'];
+  const spots = ['Sudirman','Gatot Subroto','Thamrin','Kemang','Summarecon','Margonda','BSD City','Dago','Cikarang','Senayan'];
+  state.sites = Array.from({length:132}, (_,i) => {
+    const n = i+1, pad = String(n).padStart(3,'0'), reg = regs[i%regs.length];
+    return { no:n, hostId:100+n, id:`IFO-${pad}`, name:`Tower ${spots[i%spots.length]} ${Math.ceil(n/10)}`, host:`mbts-host-${pad}`, iface:`Gi0/0/${(i%8)+1}`, sys:n%2?'3G, LTE':'LTE, 5G', ket:'Operasional normal pada tab datacacti', fo:'Cacti-SST-42m', region:reg, status:'UP', inVal:`${180+(n*7)%320} Mbps`, outVal:`${80+(n*5)%140} Mbps` };
+  });
+  const now = Date.now();
+  state.logs = [
+    {idx:6,ts:now-4*60000,rawTime:'Baru saja',siteId:'IFO-004',siteName:'Tower Kemang 1',inVal:'0',outVal:'0',region:'Jakarta Selatan',status:'DOWN',msg:'ICMP Ping & SNMP Timeout (0 Mbps)'},
+    {idx:5,ts:now-14*60000,rawTime:'14 menit lalu',siteId:'IFO-027',siteName:'Tower BSD City 3',inVal:'0',outVal:'0',region:'Tangerang',status:'DOWN',msg:'Link Metro-E terputus pada interface Gi0/0/4'},
+    {idx:4,ts:now-28*60000,rawTime:'28 menit lalu',siteId:'IFO-015',siteName:'Tower Summarecon 2',inVal:'12.4 Mbps',outVal:'4.1 Mbps',region:'Bekasi',status:'WARN',msg:'Traffic Drop terdeteksi > 75% dari baseline'},
+    {idx:3,ts:now-45*60000,rawTime:'45 menit lalu',siteId:'IFO-068',siteName:'Tower Dago 7',inVal:'8.2 Mbps',outVal:'3.0 Mbps',region:'Bandung',status:'WARN',msg:'Latency polling meningkat (168 ms)'},
+    {idx:2,ts:now-2*3600000,rawTime:'2 jam lalu',siteId:'IFO-001',siteName:'Tower Sudirman 1',inVal:'310 Mbps',outVal:'142 Mbps',region:'Jakarta Pusat',status:'RECOVERY',msg:'Recovery: Trafik kembali normal'},
+    {idx:1,ts:now-26*3600000,rawTime:'1 hari lalu',siteId:'IFO-049',siteName:'Tower Senayan 5',inVal:'0',outVal:'0',region:'Jakarta Pusat',status:'DOWN',msg:'Pemadaman PLN sementara'},
+    {idx:0,ts:now-3*86400000,rawTime:'3 hari lalu',siteId:'IFO-095',siteName:'Tower Margonda 10',inVal:'44 Mbps',outVal:'19 Mbps',region:'Depok',status:'WARN',msg:'Degradasi sinyal optik RX -26 dBm'}
+  ];
+}
+
+function findSite(id, name){
+  const k1 = norm(id), k2 = norm(name);
+  return state.sites.find(s => norm(s.id)===k1 || norm(s.name)===k1 || norm(s.host)===k1 || norm(`${s.host} / ${s.iface}`)===k1 || (k2 && norm(s.name)===k2))
+    || state.sites.find(s => (k1 && (norm(s.id).includes(k1) || k1.includes(norm(s.id)))) || (s.host && s.iface && k1.includes(norm(`${s.host} / ${s.iface}`))));
+}
+
+function computeAlerts(){
+  const latest = new Map();
+  for(let i = state.logs.length - 1; i >= 0; i--){
+    const l = state.logs[i], key = norm(l.siteId);
+    if(key) latest.set(key, l);
+  }
+  const now = Date.now(), list = [];
+  latest.forEach((l, key) => {
+    const matched = findSite(l.siteId, l.siteName);
+    const base = {
+      key, siteId: l.siteId,
+      title: matched ? matched.name : (l.siteName || l.siteId),
+      sub: matched ? `${matched.id} • ${l.msg}` : l.msg,
+      host: matched ? matched.host : '',
+      iface: matched ? matched.iface : '',
+      inVal: l.inVal, outVal: l.outVal,
+      time: formatAlertTime(l.ts, l.rawTime, l.status),
+      no: matched ? matched.no : 9999
+    };
+    if(l.status === 'DOWN' || l.status === 'WARN'){
+      if(state.recovering.has(key)){ clearTimeout(state.recovering.get(key).tid); state.recovering.delete(key); }
+      state.activeKeys.add(key); state.hadAlert.add(key);
+      list.push({...base, status: l.status});
+    } else if(l.status === 'RECOVERY' && (state.activeKeys.has(key) || state.hadAlert.has(key))){
+      state.activeKeys.delete(key);
+      if(!state.recovering.has(key)){
+        const tid = setTimeout(() => { state.recovering.delete(key); state.hadAlert.delete(key); computeAlerts(); renderAll(); }, RECOVERY_MS);
+        state.recovering.set(key, { item:{...base, status:'RECOVERY'}, until: now + RECOVERY_MS, tid });
+      }
+    }
+  });
+  state.recovering.forEach((v, key) => {
+    if(now < v.until && !list.some(x => x.key === key)){
+      const rem = Math.max(0, v.until - now);
+      list.push({...v.item, delay: `-${((RECOVERY_MS - rem) / 1000).toFixed(2)}s`});
+    }
+  });
+  const prio = {DOWN:1, WARN:2, RECOVERY:3};
+  state.alerts = list.sort((a,b) => prio[a.status]-prio[b.status] || a.no-b.no);
+
+  state.sites.forEach(s => { s.status = 'UP'; });
+  state.alerts.forEach(a => {
+    if(a.status === 'RECOVERY') return;
+    const s = findSite(a.siteId, a.title);
+    if(s){ s.status = a.status; if(a.inVal) s.inVal = a.inVal; if(a.outVal) s.outVal = a.outVal; }
+  });
+}
+
+function renderHome(){
+  const total = Math.max(1, state.sites.length);
+  const down = state.alerts.filter(a => a.status==='DOWN').length;
+  const warn = state.alerts.filter(a => a.status==='WARN').length;
+  const up = Math.max(0, state.sites.length - down - warn);
+  const pct = ((up / total) * 100).toFixed(1);
+
+  $('nUP').textContent = up; $('nWARN').textContent = warn; $('nDOWN').textContent = down;
+  $('upPct').textContent = `${pct}%`;
+  $('ringProg').style.strokeDashoffset = (2 * Math.PI * 48) * (1 - up / total);
+
+  const activeTotal = down + warn;
+  $('heroTitle').textContent = activeTotal === 0 ? 'Semua jaringan normal' : `${activeTotal} gangguan ${down ? 'DOWN' : 'WARN'}`;
+  $('heroSub').textContent = `${state.sites.length} site dipantau`;
+  $('alertStat').textContent = `${down} down • ${warn} warn`;
+  const badge = $('navBadge');
+  badge.textContent = activeTotal; badge.classList.toggle('hidden', activeTotal === 0);
+
+  $('alerts').innerHTML = state.alerts.length ? state.alerts.map(a => `
+    <div class="card strip ${a.status}" data-open="${esc(a.siteId)}">
+      <div class="row">
+        <div class="tower-ico">${towerSvg}</div>
+        <div class="meta">
+          <div class="row"><div class="title">${esc(a.title)}</div><span class="pill ${a.status}">${a.status}</span></div>
+          <div class="sub">${esc(a.sub)}</div>
+          <div class="chips">
+            ${(a.host || a.iface) ? `<span class="chip">${esc(a.host || '-')}${a.iface ? ` • ${esc(a.iface)}` : ''}</span>` : ''}
+            ${(a.inVal || a.outVal) ? `<div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center">${a.inVal ? `<span class="chip" style="white-space:nowrap">IN ${esc(a.inVal)}</span>` : ''}${a.outVal ? `<span class="chip" style="white-space:nowrap">OUT ${esc(a.outVal)}</span>` : ''}</div>` : ''}
+            <span class="chip">${esc(a.time)}</span>
+          </div>
+        </div>
+      </div>
+      ${a.status==='RECOVERY' ? `<span class="timer" style="--delay:${a.delay || '0s'}"></span>` : ''}
+    </div>`).join('') : `
+    <div class="empty">
+      <div style="font-size:24px">✓</div>
+      <strong>Tidak ada gangguan aktif</strong>
+      <span>Seluruh ${state.sites.length} site berjalan normal.</span>
+    </div>`;
+
+  const days = Array.from({length:7}, (_,i) => {
+    const d = new Date(Date.now() - (6-i)*86400000);
+    return { label: d.toLocaleDateString('id-ID',{weekday:'short'}), start: new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(), d:0, w:0 };
+  });
+  state.logs.forEach(l => {
+    if(!l.ts) return;
+    const idx = days.findIndex(x => l.ts >= x.start && l.ts < x.start + 86400000);
+    if(idx >= 0){ if(l.status==='DOWN') days[idx].d++; else if(l.status==='WARN') days[idx].w++; }
+  });
+  const maxV = Math.max(1, ...days.map(x => x.d + x.w));
+  $('bars').innerHTML = days.map(x => `
+    <div class="bar-col">
+      <div class="bar-track" title="${x.label}: ${x.d} Down, ${x.w} Warn">
+        <div class="seg-d" style="height:${(x.d/maxV)*100}%"></div>
+        <div class="seg-w" style="height:${(x.w/maxV)*100}%"></div>
+      </div>
+      <span>${x.label}</span>
+    </div>`).join('');
+}
+
+function renderSites(){
+  const q = state.q.toLowerCase().trim();
+  const list = state.sites.filter(s => (state.filter==='ALL' || s.status===state.filter) &&
+    (!q || [s.id,s.name,s.host,s.iface,s.region].some(v => String(v).toLowerCase().includes(q))));
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  state.sPage = Math.min(Math.max(1, state.sPage), pages);
+  const slice = list.slice((state.sPage-1)*PAGE_SIZE, state.sPage*PAGE_SIZE);
+
+  $('siteList').innerHTML = slice.length ? slice.map(s => `
+    <div class="card strip ${s.status}" data-open="${esc(s.id)}">
+      <div class="row">
+        <div class="tower-ico">${towerSvg}</div>
+        <div class="meta">
+          <div class="row"><div class="title">${esc(s.name)}</div><span class="pill ${s.status}">${s.status}</span></div>
+          <div class="sub">${esc(s.id)} • ${esc(s.host)} (${esc(s.iface)})</div>
+          <div class="chips"><span class="chip">${esc(s.sys)}</span><span class="chip">${esc(s.region)}</span></div>
+        </div>
+      </div>
+    </div>`).join('') : `<div class="empty"><strong>Site tidak ditemukan</strong><span>Ubah kata kunci pencarian atau filter status.</span></div>`;
+
+  $('sitePager').classList.toggle('hidden', list.length <= PAGE_SIZE);
+  $('sPage').textContent = `${state.sPage} / ${pages} (${list.length} site)`;
+  $('sPrev').disabled = state.sPage <= 1;
+  $('sNext').disabled = state.sPage >= pages;
+}
+
+function renderLogs(){
+  const since = Date.now() - state.lDays * 86400000;
+  const list = state.logs.filter(l => !l.ts || l.ts >= since);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  state.lPage = Math.min(Math.max(1, state.lPage), pages);
+  const slice = list.slice((state.lPage-1)*PAGE_SIZE, state.lPage*PAGE_SIZE);
+
+  $('logList').innerHTML = slice.length ? slice.map(l => {
+    const rec = getRecoveryMeta(l);
+    const matched = findSite(l.siteId, l.siteName);
+    const siteLabel = matched ? matched.name : (l.siteName || l.siteId);
+    const downTime = fmtDateTime(l.ts) || l.rawTime || '-';
+    const timeLabel = l.status === 'DOWN'
+      ? `Down: ${downTime} (${relTime(l.ts, l.rawTime)})`
+      : (l.status === 'RECOVERY' && rec.hms ? `${relTime(l.ts, l.rawTime)} • ${rec.hms}` : relTime(l.ts, l.rawTime));
+    const cdChips = matched
+      ? `<span class="chip">${esc(matched.host)}</span><span class="chip">${esc(matched.iface)}</span>`
+      : '';
+    const ioChips = `${l.inVal ? `<span class="chip">IN ${esc(l.inVal)}</span>` : ''}${l.outVal ? `<span class="chip">OUT ${esc(l.outVal)}</span>` : ''}`;
+    return `
+    <div class="card strip ${l.status}" data-open="${esc(l.siteId)}">
+      <div class="row">
+        <div class="meta">
+          <div class="row"><div class="title">${esc(siteLabel)}</div><span class="pill ${l.status}">${l.status}</span></div>
+          <div class="sub">${esc(l.msg)}</div>
+          <div class="chips">${cdChips}${ioChips}<span class="chip">${esc(timeLabel)}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty"><strong>Belum ada log</strong><span>Tidak ada kejadian pada rentang ${state.lDays} hari terakhir.</span></div>`;
+
+  $('logPager').classList.toggle('hidden', list.length <= PAGE_SIZE);
+  $('lPage').textContent = `${state.lPage} / ${pages} (${list.length} log)`;
+  $('lPrev').disabled = state.lPage <= 1;
+  $('lNext').disabled = state.lPage >= pages;
+}
+
+function renderAll(){ renderHome(); renderSites(); renderLogs(); }
+
+function trendChart(siteId){
+  const pts = state.logs.filter(l => norm(l.siteId) === norm(siteId)).slice(0, 8).reverse();
+  const num = v => { const m = String(v||'').replace(',','.').match(/[\d.]+/); if(!m) return null; const n = parseFloat(m[0]); return /g/i.test(v)?n*1000:/k/i.test(v)?n/1000:n; };
+  const ins = pts.map(p => num(p.inVal)).filter(v => v !== null);
+  const outs = pts.map(p => num(p.outVal)).filter(v => v !== null);
+  if(ins.length < 2) return `<div style="font-size:11.5px;color:var(--mut);text-align:center;padding:16px">Data historis trafik belum cukup untuk grafik tren.</div>`;
+  const max = Math.max(1, ...ins, ...outs);
+  const path = arr => arr.map((v,i) => `${(i/(arr.length-1))*280},${64-(v/max)*54}`).join(' L');
+  return `<svg viewBox="0 0 280 70" style="width:100%;height:74px;overflow:visible">
+    <path d="M0,70 L${path(ins)} L280,70 Z" fill="rgba(0,102,240,.14)"/>
+    <path d="M${path(ins)}" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linecap="round"/>
+    ${outs.length>1 ? `<path d="M${path(outs)}" fill="none" stroke="var(--up)" stroke-width="1.8" stroke-dasharray="4 3"/>` : ''}
+  </svg>`;
+}
+
+function openDetail(siteId){
+  const s = findSite(siteId) || { id:siteId, name:siteId, host:'-', iface:'-', sys:'-', ket:'Belum terdaftar di datacacti', fo:'-', region:'NOC Cacti', status:'WARN', inVal:'-', outVal:'-' };
+  const sLogs = state.logs.filter(l => norm(l.siteId) === norm(s.id)).slice(0, 4);
+  $('sheetBody').innerHTML = `
+    <div class="grab"></div>
+    <div class="row" style="align-items:center">
+      <div class="tower-ico" style="width:44px;height:44px">${towerSvg}</div>
+      <div class="meta">
+        <div class="row"><div class="title" style="font-size:16px">${esc(s.name)}</div><span class="pill ${s.status}">${s.status}</span></div>
+        <div class="sub">${esc(s.id)} • ${esc(s.region)}</div>
+      </div>
+    </div>
+    <div class="kv">
+      <div><small>Node / Host</small><strong>${esc(s.host)}</strong></div>
+      <div><small>Interface</small><strong>${esc(s.iface)}</strong></div>
+      <div><small>Sistem</small><strong>${esc(s.sys)}</strong></div>
+      <div><small>Jalur FO</small><strong>${esc(s.fo)}</strong></div>
+      <div><small>Inbound Terkini</small><strong>${esc(s.inVal)}</strong></div>
+      <div><small>Outbound Terkini</small><strong>${esc(s.outVal)}</strong></div>
+    </div>
+    <div style="background:var(--soft);padding:12px;border-radius:18px;margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:6px">
+        <span>Tren Trafik Log</span><span><b style="color:var(--brand)">—</b> In &nbsp; <b style="color:var(--up)">--</b> Out</span>
+      </div>
+      ${trendChart(s.id)}
+    </div>
+    <div style="margin-top:12px">
+      <div style="font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:6px">Keterangan &amp; Riwayat</div>
+      <div class="sub" style="-webkit-line-clamp:unset;margin-bottom:8px">${esc(s.ket)}</div>
+      <div class="stack">${sLogs.map(l => `<div style="background:var(--soft);padding:10px 12px;border-radius:14px;font-size:12px"><b>${esc(l.status)}</b> • ${esc(l.msg)}<div style="font-size:10.5px;color:var(--mut);margin-top:3px">${esc(relTime(l.ts,l.rawTime))}</div></div>`).join('')}</div>
+    </div>`;
+  $('sheet').classList.add('open');
+}
+
+/* Navigasi & Gestur */
+function setTab(tab){
+  state.tab = tab;
+  TABS.forEach(t => $(`v-${t}`).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $('scroller').scrollTop = 0;
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll('.mcard').forEach(b => b.onclick = () => {
+  state.filter = b.dataset.jump; state.sPage = 1;
+  document.querySelectorAll('#siteSeg button').forEach(x => x.classList.toggle('active', x.dataset.f === state.filter));
+  setTab('sites'); renderSites();
+});
+document.querySelectorAll('#siteSeg button').forEach(b => b.onclick = () => {
+  state.filter = b.dataset.f; state.sPage = 1;
+  document.querySelectorAll('#siteSeg button').forEach(x => x.classList.toggle('active', x === b));
+  renderSites();
+});
+document.querySelectorAll('#logSeg button').forEach(b => b.onclick = () => {
+  state.lDays = Number(b.dataset.d); state.lPage = 1;
+  document.querySelectorAll('#logSeg button').forEach(x => x.classList.toggle('active', x === b));
+  renderLogs();
+});
+$('qInput').oninput = e => { state.q = e.target.value; state.sPage = 1; $('qClear').classList.toggle('hidden', !state.q); renderSites(); };
+$('qClear').onclick = () => { $('qInput').value = ''; state.q = ''; $('qClear').classList.add('hidden'); renderSites(); };
+$('sPrev').onclick = () => { state.sPage--; renderSites(); };
+$('sNext').onclick = () => { state.sPage++; renderSites(); };
+$('lPrev').onclick = () => { state.lPage--; renderLogs(); };
+$('lNext').onclick = () => { state.lPage++; renderLogs(); };
+$('app').addEventListener('click', e => { const c = e.target.closest('[data-open]'); if(c) openDetail(c.dataset.open); });
+$('sheet').onclick = e => { if(e.target === $('sheet')) $('sheet').classList.remove('open'); };
+
+let sx=0, sy=0, pulling=false;
+$('scroller').addEventListener('touchstart', e => { sx=e.touches[0].clientX; sy=e.touches[0].clientY; pulling = $('scroller').scrollTop <= 0; }, {passive:true});
+$('scroller').addEventListener('touchmove', e => {
+  if(!pulling) return;
+  const dy = e.touches[0].clientY - sy;
+  if(dy > 10 && Math.abs(dy) > Math.abs(e.touches[0].clientX - sx)){
+    const h = Math.min(54, dy * 0.45);
+    $('ptr').style.height = `${h}px`;
+    $('ptr').textContent = h >= 44 ? 'Lepaskan untuk sinkronisasi' : 'Tarik untuk sinkronisasi';
+  }
+}, {passive:true});
+$('scroller').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if(pulling && dy > 95 && Math.abs(dy) > Math.abs(dx)){ load(true); }
+  $('ptr').style.height = '0px'; pulling = false;
+  if(Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy)*1.5){
+    const idx = TABS.indexOf(state.tab) + (dx < 0 ? 1 : -1);
+    if(TABS[idx]) setTab(TABS[idx]);
+  }
+}, {passive:true});
+
+/* Muat Data: 1) Google Apps Script Internal, 2) URL /exec (Localhost/Mobile), 3) Fallback Demo */
+function applyPayload(res){
+  if(res && res.ok && Array.isArray(res.dataRows) && res.dataRows.length){
+    state.demo = false;
+    state.sites = mapSites(res.dataRows, res.dataHeaders || []);
+    state.logs = mapLogs(res.logRows || []);
+    return true;
+  }
+  return false;
+}
+
+function load(notify=false, animateSpin=false){
+  if(state.syncing) return;
+  state.syncing = true;
+  if(animateSpin) $('syncIco').classList.add('spinning');
+
+  const finish = (okMsg) => {
+    $('syncIco').classList.remove('spinning');
+    state.syncing = false;
+    computeAlerts(); renderAll();
+    $('syncLabel').dataset.ready = '1';
+    renderClock();
+    if(notify) toast(okMsg);
+  };
+
+  if(typeof google !== 'undefined' && google.script && google.script.run){
+    google.script.run
+      .withSuccessHandler(res => {
+        if(!applyPayload(res) && !state.sites.length) seedDemo();
+        finish('Sinkronisasi selesai');
+      })
+      .withFailureHandler(() => { if(!state.sites.length) seedDemo(); finish('Menggunakan data cadangan'); })
+      .getDashboardPayload();
+  } else if(state.execUrl){
+    const sep = state.execUrl.includes('?') ? '&' : '?';
+    const url = `${state.execUrl}${sep}action=dashboard&_t=${Date.now()}`;
+    fetch(url, { redirect: 'follow' })
+      .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(res => {
+        if(applyPayload(res)) finish('Live API tersinkronisasi');
+        else throw new Error(res.error || 'Data kosong');
+      })
+      .catch(() => {
+        if(!state.sites.length) seedDemo();
+        finish('Gagal terhubung ke /exec, memakai data cadangan');
+      });
+  } else {
+    if(!state.sites.length) seedDemo();
+    else if(animateSpin){
+      const active = state.alerts.find(a => a.status !== 'RECOVERY');
+      if(active) state.logs.unshift({ idx:state.logs.length, ts:Date.now(), rawTime:'Baru saja', siteId:active.siteId, siteName:active.title, inVal:'210 Mbps', outVal:'95 Mbps', region:'NOC Cacti', status:'RECOVERY', msg:'Recovery: Kembali normal' });
+    }
+    setTimeout(() => finish('Mode demo aktif'), 350);
+  }
+}
+
+$('syncBtn').onclick = () => load(true, true);
+function startAutoSync(){
+  clearInterval(state.syncTimer);
+  state.syncTimer = setInterval(() => {
+    if(!document.hidden && !state.syncing) load(false, false);
+  }, SYNC_MS);
+}
+window.onload = () => {
+  load(false, false);
+  startAutoSync();
+  setInterval(renderClock, 1000);
+};
+</script>
 </body>
 </html>
