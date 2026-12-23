@@ -102,6 +102,8 @@ main::-webkit-scrollbar{width:0}
 .card.RECOVERY .tower-ico{background:var(--upsoft);color:var(--up)}
 .meta{flex:1;min-width:0}
 .title{font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-wrap{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.site-id-tag{font-size:10.5px;font-weight:800;color:var(--brand);background:var(--soft);padding:2px 7px;border-radius:7px;flex:none;letter-spacing:.02em}
 .sub{font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pill{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;flex:none;letter-spacing:.03em}
 .pill.UP,.pill.RECOVERY{background:var(--upsoft);color:var(--up)}
@@ -126,8 +128,28 @@ main::-webkit-scrollbar{width:0}
 .bar-col span{font-size:10px;font-weight:700;color:var(--mut)}
 
 /* Search & Segmented Control */
+.search-wrap{position:relative;margin-bottom:10px;z-index:12}
 .search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 14px;height:46px;box-shadow:var(--shadow);margin-bottom:12px}
+.search-wrap .search{margin-bottom:0}
 .search input{flex:1;font-size:13px;font-weight:600;min-width:0}
+
+/* Smart Search Suggestions Dropdown */
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 38px -10px rgba(0,0,0,.35);padding:8px;display:flex;flex-direction:column;gap:2px;max-height:260px;overflow-y:auto;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sug-head{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 6px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.sug-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:13px;transition:background .15s}
+.sug-item:hover,.sug-item.active{background:var(--soft)}
+.sug-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.sug-badge{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--soft2);color:var(--brand);flex:none}
+.sug-badge.DOWN{background:var(--downsoft);color:var(--down)}
+.sug-badge.WARN{background:var(--warnsoft);color:var(--warn)}
+.sug-badge.RECOVERY{background:var(--upsoft);color:var(--up)}
+.sug-badge.QUERY{background:var(--soft2);color:var(--mut)}
+.sug-text{min-width:0;flex:1}
+.sug-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug-sub{font-size:10.5px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug-count{font-size:10.5px;font-weight:700;color:var(--mut);flex:none}
+.sug-mark{color:var(--brand);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+
 .seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);padding:4px;border-radius:16px;margin-bottom:14px;gap:4px}
 .seg.three{grid-template-columns:repeat(3,1fr)}
 .seg button{padding:8px 4px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mut);transition:all .2s}
@@ -160,6 +182,10 @@ nav button.active{background:var(--brand);color:#fff;box-shadow:0 8px 18px -6px 
 .field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .field label{font-size:11.5px;font-weight:800;color:var(--mut)}
 .field input{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;font-weight:600;color:var(--text)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-close{width:32px;height:32px;border-radius:11px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--mut);flex:none;transition:transform .15s,background .15s,color .15s}
+.sheet-close:hover{background:var(--soft2);color:var(--text)}
+.sheet-close:active{transform:scale(.92)}
 .btn-row{display:flex;gap:8px;margin-top:14px}
 .btn{flex:1;padding:12px;border-radius:14px;font-size:12.5px;font-weight:800;text-align:center}
 .btn.primary{background:var(--brand);color:#fff}
@@ -272,6 +298,14 @@ main{position:relative;z-index:1}
 
     <!-- TAB 3: HISTORY -->
     <section id="v-logs" class="view hidden">
+      <div class="search-wrap" id="logSearchWrap">
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--mut)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="logQInput" type="search" autocomplete="off" placeholder="Cari nama site, site ID, status, pesan...">
+          <button id="logQClear" class="hidden" style="font-size:12px;font-weight:800;color:var(--mut)" aria-label="Hapus pencarian history">✕</button>
+        </div>
+        <div class="suggestions hidden" id="logSuggestions" role="listbox" aria-label="Saran pencarian history"></div>
+      </div>
       <div class="seg three" id="logSeg">
         <button data-d="1" class="active">1 Hari</button>
         <button data-d="7">7 Hari</button>
@@ -311,13 +345,16 @@ main{position:relative;z-index:1}
 <script>
 const PAGE_SIZE = 10, RECOVERY_MS = 5000, SYNC_MS = 5000, TABS = ['home','sites','logs'];
 const EXEC_KEY = 'mbts_exec_url';
+const LOG_HIST_KEY = 'mbts_log_search_history';
 
 // Anda bisa mengisi default URL /exec di sini jika ingin langsung aktif tanpa input manual:
 const DEFAULT_EXEC_URL = '';
 
 const state = {
   tab:'home', sites:[], logs:[], alerts:[],
-  filter:'ALL', q:'', sPage:1, lDays:1, lPage:1,
+  filter:'ALL', q:'', sPage:1, lDays:1, lPage:1, lQuery:'',
+  recentLogQueries: JSON.parse(localStorage.getItem(LOG_HIST_KEY) || '[]'),
+  sugOpen:false, sugIndex:-1, currentSuggestions:[],
   recovering:new Map(), activeKeys:new Set(), hadAlert:new Set(),
   demo:false, syncing:false, syncTimer:null,
   execUrl: localStorage.getItem(EXEC_KEY) || DEFAULT_EXEC_URL
@@ -348,7 +385,10 @@ $('themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('
 function openSettings(){
   $('sheetBody').innerHTML = `
     <div class="grab"></div>
-    <div class="title" style="font-size:16px">Koneksi Google Apps Script</div>
+    <div class="sheet-head">
+      <div class="title" style="font-size:16px">Koneksi Google Apps Script</div>
+      <button type="button" class="sheet-close" id="closeExecSheet" aria-label="Tutup pengaturan">✕</button>
+    </div>
     <div class="sub" style="-webkit-line-clamp:unset;margin-top:4px">
       Masukkan URL Web App berakhiran <b>/exec</b> agar aplikasi di localhost atau mobile otomatis menarik data live dari spreadsheet.
     </div>
@@ -357,11 +397,12 @@ function openSettings(){
       <input id="execInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.execUrl)}">
     </div>
     <div class="btn-row">
-      <button class="btn ghost" id="clearExec">Hapus (Demo)</button>
+      <button class="btn ghost hidden" id="clearExec">Hapus (Demo)</button>
       <button class="btn primary" id="saveExec">Simpan &amp; Sinkron</button>
     </div>
   `;
   $('sheet').classList.add('open');
+  $('closeExecSheet').onclick = () => $('sheet').classList.remove('open');
   $('saveExec').onclick = () => {
     const val = $('execInput').value.trim();
     if(val && !/^https:\/\/script\.google\.com\/.+\/exec/i.test(val)){
@@ -371,13 +412,6 @@ function openSettings(){
     state.execUrl = val;
     if(val) localStorage.setItem(EXEC_KEY, val);
     else localStorage.removeItem(EXEC_KEY);
-    $('sheet').classList.remove('open');
-    load(true, true);
-  };
-  $('clearExec').onclick = () => {
-    state.execUrl = '';
-    localStorage.removeItem(EXEC_KEY);
-    state.sites = [];
     $('sheet').classList.remove('open');
     load(true, true);
   };
@@ -659,9 +693,283 @@ function renderSites(){
   $('sNext').disabled = state.sPage >= pages;
 }
 
+/* Smart Search Suggestions untuk Tab History */
+function highlightQuery(text, query){
+  const raw = String(text ?? '');
+  const q = String(query ?? '').trim();
+  if(!q) return esc(raw);
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(${escaped})`, 'ig');
+  return raw.split(re).map((part, i) => (i % 2 === 1) ? `<span class="sug-mark">${esc(part)}</span>` : esc(part)).join('');
+}
+
+function saveRecentLogQuery(q){
+  const clean = String(q || '').trim();
+  if(!clean) return;
+  state.recentLogQueries = [clean, ...state.recentLogQueries.filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+  try { localStorage.setItem(LOG_HIST_KEY, JSON.stringify(state.recentLogQueries)); } catch(_) {}
+}
+
+function getLogSearchBlob(l){
+  const matched = findSite(l.siteId, l.siteName);
+  return [
+    matched?.name, l.siteName, matched?.id, l.siteId,
+    l.msg, l.region, l.status, l.rawTime,
+    l.inVal, l.outVal, matched?.host, matched?.iface, matched?.region
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
+function getLogSiteMatchInfo(l, q){
+  const matched = findSite(l.siteId, l.siteName);
+  const siteName = (matched ? matched.name : (l.siteName || l.siteId) || '').toLowerCase();
+  const siteId = (matched ? matched.id : l.siteId || '').toLowerCase();
+  if(!q) return { matched, score: 0, matchType: 'none' };
+  if(siteId === q) return { matched, score: 120, matchType: 'id_exact' };
+  if(siteId.includes(q)) return { matched, score: 100, matchType: 'id' };
+  if(siteName === q) return { matched, score: 95, matchType: 'name_exact' };
+  if(siteName.includes(q)) return { matched, score: 85, matchType: 'name' };
+  if(getLogSearchBlob(l).includes(q)) return { matched, score: 20, matchType: 'other' };
+  return { matched, score: -1, matchType: 'none' };
+}
+
+function buildLogSuggestions(rawQuery){
+  const q = String(rawQuery || '').trim().toLowerCase();
+  const since = Date.now() - state.lDays * 86400000;
+  const scopedLogs = state.logs.filter(l => !l.ts || l.ts >= since);
+  const items = [];
+
+  // 1. Saran status cepat
+  ['DOWN', 'WARN', 'RECOVERY'].forEach(st => {
+    const cnt = scopedLogs.filter(l => l.status === st).length;
+    if(cnt > 0 && (!q || st.toLowerCase().includes(q))){
+      items.push({
+        type: 'status',
+        value: st,
+        badge: st,
+        title: `Status ${st}`,
+        sub: `Filter log ${state.lDays} hari terakhir`,
+        count: `${cnt} log`,
+        priority: 10
+      });
+    }
+  });
+
+  // 2. Pencarian riwayat terbaru jika input kosong
+  if(!q && state.recentLogQueries.length){
+    state.recentLogQueries.forEach(rq => {
+      items.push({
+        type: 'recent',
+        value: rq,
+        badge: 'QUERY',
+        title: rq,
+        sub: 'Pencarian terakhir',
+        count: '',
+        priority: 15
+      });
+    });
+  }
+
+  // 3. Saran nama site & site ID unik dari log (prioritas utama saat mengetik)
+  const siteMap = new Map();
+  scopedLogs.forEach(l => {
+    const info = getLogSiteMatchInfo(l, q);
+    if(q && info.matchType === 'none') return;
+    const matched = info.matched;
+    const label = matched ? matched.name : (l.siteName || l.siteId);
+    const siteId = matched ? matched.id : l.siteId;
+    const key = norm(siteId) || norm(label);
+    const prev = siteMap.get(key);
+    const rank = info.matchType === 'id_exact' ? 120
+      : info.matchType === 'id' ? 100
+      : info.matchType === 'name_exact' ? 95
+      : info.matchType === 'name' ? 85 : 30;
+    if(!prev){
+      siteMap.set(key, {
+        type: 'site',
+        value: siteId || label,
+        badge: siteId || l.status,
+        title: label,
+        sub: [siteId, matched?.host, l.region].filter(Boolean).join(' • '),
+        count: 1,
+        priority: rank
+      });
+    } else {
+      prev.count++;
+      if(rank > prev.priority) prev.priority = rank;
+    }
+  });
+
+  Array.from(siteMap.values())
+    .sort((a,b) => (b.priority - a.priority) || (b.count - a.count))
+    .slice(0, 6)
+    .forEach(s => items.push({ ...s, count: `${s.count} log` }));
+
+  // 4. Saran kata kunci region / pesan
+  const keywords = ['timeout', 'drop', 'latency', 'optik', 'pln', 'metro-e', 'recovery', 'jakarta', 'bekasi', 'bandung', 'tangerang', 'depok'];
+  keywords.forEach(kw => {
+    if(q && kw.includes(q) && kw !== q){
+      const cnt = scopedLogs.filter(l => getLogSearchBlob(l).includes(kw)).length;
+      if(cnt > 0){
+        items.push({
+          type: 'keyword',
+          value: kw,
+          badge: 'QUERY',
+          title: kw,
+          sub: 'Kata kunci log',
+          count: `${cnt} log`,
+          priority: 5
+        });
+      }
+    }
+  });
+
+  return items.sort((a,b) => (b.priority || 0) - (a.priority || 0)).slice(0, 8);
+}
+
+function buildLogSuggestions(rawQuery){
+  const q = String(rawQuery || '').trim().toLowerCase();
+  const since = Date.now() - state.lDays * 86400000;
+  const scopedLogs = state.logs.filter(l => !l.ts || l.ts >= since);
+  const items = [];
+
+  // 1. Saran status cepat
+  ['DOWN', 'WARN', 'RECOVERY'].forEach(st => {
+    const cnt = scopedLogs.filter(l => l.status === st).length;
+    if(cnt > 0 && (!q || st.toLowerCase().includes(q))){
+      items.push({
+        type: 'status',
+        value: st,
+        badge: st,
+        title: `Status ${st}`,
+        sub: `Filter log ${state.lDays} hari terakhir`,
+        count: `${cnt} log`
+      });
+    }
+  });
+
+  // 2. Pencarian riwayat terbaru jika input kosong
+  if(!q && state.recentLogQueries.length){
+    state.recentLogQueries.forEach(rq => {
+      items.push({
+        type: 'recent',
+        value: rq,
+        badge: 'QUERY',
+        title: rq,
+        sub: 'Pencarian terakhir',
+        count: ''
+      });
+    });
+  }
+
+  // 3. Saran site / host / region unik dari log
+  const siteMap = new Map();
+  scopedLogs.forEach(l => {
+    const matched = findSite(l.siteId, l.siteName);
+    const label = matched ? matched.name : (l.siteName || l.siteId);
+    const key = norm(matched ? matched.id : l.siteId) || norm(label);
+    const blob = getLogSearchBlob(l);
+    if(!q || blob.includes(q)){
+      const prev = siteMap.get(key);
+      if(!prev){
+        siteMap.set(key, {
+          type: 'site',
+          value: matched ? matched.id : (l.siteName || l.siteId),
+          badge: l.status,
+          title: label,
+          sub: [matched?.id || l.siteId, matched?.host, l.region].filter(Boolean).join(' • '),
+          count: 1
+        });
+      } else {
+        prev.count++;
+      }
+    }
+  });
+
+  Array.from(siteMap.values())
+    .sort((a,b) => b.count - a.count)
+    .slice(0, 6)
+    .forEach(s => items.push({ ...s, count: `${s.count} log` }));
+
+  // 4. Saran kata kunci region / pesan
+  const keywords = ['timeout', 'drop', 'latency', 'optik', 'pln', 'metro-e', 'recovery', 'jakarta', 'bekasi', 'bandung', 'tangerang', 'depok'];
+  keywords.forEach(kw => {
+    if(q && kw.includes(q) && kw !== q){
+      const cnt = scopedLogs.filter(l => getLogSearchBlob(l).includes(kw)).length;
+      if(cnt > 0){
+        items.push({
+          type: 'keyword',
+          value: kw,
+          badge: 'QUERY',
+          title: kw,
+          sub: 'Kata kunci log',
+          count: `${cnt} log`
+        });
+      }
+    }
+  });
+
+  return items.slice(0, 8);
+}
+
+function renderLogSuggestions(){
+  const box = $('logSuggestions');
+  if(!state.sugOpen){
+    box.classList.add('hidden');
+    return;
+  }
+  const items = buildLogSuggestions(state.lQuery);
+  state.currentSuggestions = items;
+  if(!items.length){
+    box.innerHTML = `<div class="sug-head"><span>Tidak ada saran cocok</span></div>`;
+    box.classList.remove('hidden');
+    return;
+  }
+  box.innerHTML = `
+    <div class="sug-head">
+      <span>Saran Pencarian Cerdas</span>
+      <button type="button" id="closeLogSug" style="font-size:10px;font-weight:800;color:var(--brand)">Tutup</button>
+    </div>
+    ${items.map((it, idx) => `
+      <button type="button" class="sug-item ${idx === state.sugIndex ? 'active' : ''}" data-sug-idx="${idx}" role="option">
+        <div class="sug-left">
+          <span class="sug-badge ${esc(it.badge)}">${esc(it.badge)}</span>
+          <div class="sug-text">
+            <div class="sug-title">${highlightQuery(it.title, state.lQuery)}</div>
+            <div class="sug-sub">${highlightQuery(it.sub, state.lQuery)}</div>
+          </div>
+        </div>
+        ${it.count ? `<span class="sug-count">${esc(it.count)}</span>` : ''}
+      </button>
+    `).join('')}
+  `;
+  box.classList.remove('hidden');
+  const closeBtn = $('closeLogSug');
+  if(closeBtn) closeBtn.onclick = e => { e.stopPropagation(); state.sugOpen = false; state.sugIndex = -1; renderLogSuggestions(); };
+}
+
+function applyLogSearch(val, saveHistory=true){
+  state.lQuery = String(val || '').trim();
+  $('logQInput').value = state.lQuery;
+  $('logQClear').classList.toggle('hidden', !state.lQuery);
+  state.lPage = 1;
+  state.sugOpen = false;
+  state.sugIndex = -1;
+  if(saveHistory && state.lQuery) saveRecentLogQuery(state.lQuery);
+  renderLogSuggestions();
+  renderLogs();
+}
+
 function renderLogs(){
   const since = Date.now() - state.lDays * 86400000;
-  const list = state.logs.filter(l => !l.ts || l.ts >= since);
+  const q = state.lQuery.toLowerCase().trim();
+  const list = state.logs
+    .filter(l => (!l.ts || l.ts >= since) && (!q || getLogSearchBlob(l).includes(q)))
+    .sort((a,b) => {
+      if(!q) return (b.ts ?? b.idx) - (a.ts ?? a.idx) || b.idx - a.idx;
+      const sa = getLogSiteMatchInfo(a, q).score;
+      const sb = getLogSiteMatchInfo(b, q).score;
+      return (sb - sa) || ((b.ts ?? b.idx) - (a.ts ?? a.idx)) || (b.idx - a.idx);
+    });
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   state.lPage = Math.min(Math.max(1, state.lPage), pages);
   const slice = list.slice((state.lPage-1)*PAGE_SIZE, state.lPage*PAGE_SIZE);
@@ -670,6 +978,7 @@ function renderLogs(){
     const rec = getRecoveryMeta(l);
     const matched = findSite(l.siteId, l.siteName);
     const siteLabel = matched ? matched.name : (l.siteName || l.siteId);
+    const siteIdLabel = matched ? matched.id : l.siteId;
     const downTime = fmtDateTime(l.ts) || l.rawTime || '-';
     const timeLabel = l.status === 'DOWN'
       ? `Down: ${downTime} (${relTime(l.ts, l.rawTime)})`
@@ -682,13 +991,13 @@ function renderLogs(){
     <div class="card strip ${l.status}" data-open="${esc(l.siteId)}">
       <div class="row">
         <div class="meta">
-          <div class="row"><div class="title">${esc(siteLabel)}</div><span class="pill ${l.status}">${l.status}</span></div>
-          <div class="sub">${esc(l.msg)}</div>
+          <div class="row"><div class="title-wrap"><div class="title">${highlightQuery(siteLabel, state.lQuery)}</div>${siteIdLabel ? `<span class="site-id-tag">${highlightQuery(siteIdLabel, state.lQuery)}</span>` : ''}</div><span class="pill ${l.status}">${l.status}</span></div>
+          <div class="sub">${highlightQuery(l.msg, state.lQuery)}</div>
           <div class="chips">${cdChips}${ioChips}<span class="chip">${esc(timeLabel)}</span></div>
         </div>
       </div>
     </div>`;
-  }).join('') : `<div class="empty"><strong>Belum ada log</strong><span>Tidak ada kejadian pada rentang ${state.lDays} hari terakhir.</span></div>`;
+  }).join('') : `<div class="empty"><strong>Belum ada log</strong><span>${q ? `Tidak ada log cocok untuk "${esc(state.lQuery)}".` : `Tidak ada kejadian pada rentang ${state.lDays} hari terakhir.`}</span></div>`;
 
   $('logPager').classList.toggle('hidden', list.length <= PAGE_SIZE);
   $('lPage').textContent = `${state.lPage} / ${pages} (${list.length} log)`;
@@ -696,7 +1005,7 @@ function renderLogs(){
   $('lNext').disabled = state.lPage >= pages;
 }
 
-function renderAll(){ renderHome(); renderSites(); renderLogs(); }
+function renderAll(){ renderHome(); renderSites(); renderLogs(); if(state.sugOpen) renderLogSuggestions(); }
 
 function trendChart(siteId){
   const pts = state.logs.filter(l => norm(l.siteId) === norm(siteId)).slice(0, 8).reverse();
@@ -752,6 +1061,7 @@ function setTab(tab){
   state.tab = tab;
   TABS.forEach(t => $(`v-${t}`).classList.toggle('hidden', t !== tab));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if(tab !== 'logs'){ state.sugOpen = false; renderLogSuggestions(); }
   $('scroller').scrollTop = 0;
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -769,9 +1079,65 @@ document.querySelectorAll('#logSeg button').forEach(b => b.onclick = () => {
   state.lDays = Number(b.dataset.d); state.lPage = 1;
   document.querySelectorAll('#logSeg button').forEach(x => x.classList.toggle('active', x === b));
   renderLogs();
+  if(state.sugOpen) renderLogSuggestions();
 });
 $('qInput').oninput = e => { state.q = e.target.value; state.sPage = 1; $('qClear').classList.toggle('hidden', !state.q); renderSites(); };
 $('qClear').onclick = () => { $('qInput').value = ''; state.q = ''; $('qClear').classList.add('hidden'); renderSites(); };
+
+/* Event Pencarian & Saran Cerdas History */
+$('logQInput').addEventListener('focus', () => { state.sugOpen = true; state.sugIndex = -1; renderLogSuggestions(); });
+$('logQInput').addEventListener('input', e => {
+  state.lQuery = e.target.value;
+  state.lPage = 1;
+  state.sugOpen = true;
+  state.sugIndex = -1;
+  $('logQClear').classList.toggle('hidden', !state.lQuery);
+  renderLogSuggestions();
+  renderLogs();
+});
+$('logQInput').addEventListener('keydown', e => {
+  const len = state.currentSuggestions.length;
+  if(e.key === 'ArrowDown' && len){
+    e.preventDefault();
+    state.sugOpen = true;
+    state.sugIndex = (state.sugIndex + 1) % len;
+    renderLogSuggestions();
+  } else if(e.key === 'ArrowUp' && len){
+    e.preventDefault();
+    state.sugOpen = true;
+    state.sugIndex = (state.sugIndex - 1 + len) % len;
+    renderLogSuggestions();
+  } else if(e.key === 'Enter'){
+    e.preventDefault();
+    if(state.sugOpen && state.sugIndex >= 0 && state.currentSuggestions[state.sugIndex]){
+      applyLogSearch(state.currentSuggestions[state.sugIndex].value, true);
+    } else {
+      applyLogSearch(state.lQuery, true);
+    }
+  } else if(e.key === 'Escape'){
+    state.sugOpen = false;
+    state.sugIndex = -1;
+    renderLogSuggestions();
+  }
+});
+$('logSuggestions').addEventListener('click', e => {
+  const btn = e.target.closest('[data-sug-idx]');
+  if(!btn) return;
+  const item = state.currentSuggestions[Number(btn.dataset.sugIdx)];
+  if(item) applyLogSearch(item.value, true);
+});
+$('logQClear').onclick = () => {
+  applyLogSearch('', false);
+  $('logQInput').focus();
+};
+document.addEventListener('click', e => {
+  if(!$('logSearchWrap').contains(e.target) && state.sugOpen){
+    state.sugOpen = false;
+    state.sugIndex = -1;
+    renderLogSuggestions();
+  }
+});
+
 $('sPrev').onclick = () => { state.sPage--; renderSites(); };
 $('sNext').onclick = () => { state.sPage++; renderSites(); };
 $('lPrev').onclick = () => { state.lPage--; renderLogs(); };
